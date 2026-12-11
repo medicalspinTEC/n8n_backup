@@ -1,0 +1,295 @@
+{
+  "id": "ekmuVL5jNMT7j7Wo",
+  "name": "My workflow 8",
+  "active": true,
+  "activeVersionId": "1411c279-f9a3-4e95-b027-1fdf0815c194",
+  "createdAt": "2026-12-03T22:16:58.511Z",
+  "updatedAt": "2026-12-03T22:33:44.525Z",
+  "isArchived": false,
+  "versionId": "1411c279-f9a3-4e95-b027-1fdf0815c194",
+  "triggerCount": 1,
+  "nodes": [
+    {
+      "parameters": {
+        "action": "create",
+        "entity": "stage"
+      },
+      "type": "n8n-nodes-base.pipedriveTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "179d6867-2471-4d68-9edf-49dbec567fa1",
+      "name": "Pipedrive Trigger",
+      "webhookId": "84d9fd1e-848f-4d0a-a698-cbe496965f27",
+      "credentials": {
+        "pipedriveApi": {
+          "id": "4qJXbNcTRplBXhrh",
+          "name": "Pipedrive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://medicalspin.pipedrive.com/api/v1/pipelines/{{ $json.data.pipeline_id }}?api_token=680e1a908d4c072acc084fc5451fef6b28c9a940 ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "ec8310a8-5b54-42e3-9112-4ea108eca99c",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e2c182f3-e4cc-41b4-b2d5-cdea29e9c474",
+              "name": "id",
+              "value": "={{ $('Pipedrive Trigger').item.json.data.id }}",
+              "type": "number"
+            },
+            {
+              "id": "00fcf15c-a21a-410d-8831-e78be7fb2608",
+              "name": "name",
+              "value": "={{ $('Pipedrive Trigger').item.json.data.name }}",
+              "type": "string"
+            },
+            {
+              "id": "1bf139b6-fa83-436d-afd8-482101db16cc",
+              "name": "pipeline_id",
+              "value": "={{ $('Pipedrive Trigger').item.json.data.pipeline_id }}",
+              "type": "number"
+            },
+            {
+              "id": "262a5f4f-35da-453b-b374-9ba649bd35a7",
+              "name": "funil_name",
+              "value": "={{ $json.data.name }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "7ee60766-62e6-4f26-b604-3aebff60102f",
+      "name": "Edit Fields"
+    }
+  ],
+  "connections": {
+    "Pipedrive Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodeGroups": [],
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": {
+    "node:Pipedrive Trigger": {
+      "webhookId": 1933127
+    }
+  },
+  "pinData": {
+    "Pipedrive Trigger": [
+      {
+        "json": {
+          "data": {
+            "id": 101,
+            "name": "teste",
+            "active_flag": true,
+            "rotten_days": null,
+            "order_nr": 2,
+            "deal_probability": 100,
+            "rotten_flag": false,
+            "add_time": "2026-12-03T22:18:50Z",
+            "pipeline_id": 9,
+            "update_time": "2026-12-03T22:18:50Z"
+          },
+          "previous": null,
+          "meta": {
+            "action": "create",
+            "company_id": "14556440",
+            "correlation_id": "d967da70-0651-47aa-9cef-c32af8293b21",
+            "entity_id": "101",
+            "entity": "stage",
+            "id": "c832bf8c-52ea-4e52-ba6b-26d217f72873",
+            "is_bulk_edit": false,
+            "timestamp": "2026-12-03T22:18:50.154Z",
+            "type": "general",
+            "user_id": "24207317",
+            "version": "2.0",
+            "webhook_id": "1933127",
+            "webhook_owner_id": "24207328",
+            "change_source": "app",
+            "permitted_user_ids": [
+              "24207317",
+              "24207328"
+            ],
+            "attempt": 1,
+            "host": "medicalspin.pipedrive.com"
+          }
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": [],
+  "shared": [
+    {
+      "role": "workflow:owner",
+      "workflowId": "ekmuVL5jNMT7j7Wo",
+      "projectId": "XZrA9Oiu8K5e6BgC",
+      "createdAt": "2026-12-03T22:16:58.511Z",
+      "updatedAt": "2026-12-03T22:16:58.511Z"
+    }
+  ],
+  "activeVersion": {
+    "versionId": "1411c279-f9a3-4e95-b027-1fdf0815c194",
+    "workflowId": "ekmuVL5jNMT7j7Wo",
+    "nodes": [
+      {
+        "parameters": {
+          "action": "create",
+          "entity": "stage"
+        },
+        "type": "n8n-nodes-base.pipedriveTrigger",
+        "typeVersion": 1.1,
+        "position": [
+          0,
+          0
+        ],
+        "id": "179d6867-2471-4d68-9edf-49dbec567fa1",
+        "name": "Pipedrive Trigger",
+        "webhookId": "84d9fd1e-848f-4d0a-a698-cbe496965f27",
+        "credentials": {
+          "pipedriveApi": {
+            "id": "4qJXbNcTRplBXhrh",
+            "name": "Pipedrive account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "url": "=https://medicalspin.pipedrive.com/api/v1/pipelines/{{ $json.data.pipeline_id }}?api_token=680e1a908d4c072acc084fc5451fef6b28c9a940 ",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.5,
+        "position": [
+          224,
+          0
+        ],
+        "id": "ec8310a8-5b54-42e3-9112-4ea108eca99c",
+        "name": "HTTP Request"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "e2c182f3-e4cc-41b4-b2d5-cdea29e9c474",
+                "name": "id",
+                "value": "={{ $('Pipedrive Trigger').item.json.data.id }}",
+                "type": "number"
+              },
+              {
+                "id": "00fcf15c-a21a-410d-8831-e78be7fb2608",
+                "name": "name",
+                "value": "={{ $('Pipedrive Trigger').item.json.data.name }}",
+                "type": "string"
+              },
+              {
+                "id": "1bf139b6-fa83-436d-afd8-482101db16cc",
+                "name": "pipeline_id",
+                "value": "={{ $('Pipedrive Trigger').item.json.data.pipeline_id }}",
+                "type": "number"
+              },
+              {
+                "id": "262a5f4f-35da-453b-b374-9ba649bd35a7",
+                "name": "funil_name",
+                "value": "={{ $json.data.name }}",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.5,
+        "position": [
+          448,
+          0
+        ],
+        "id": "7ee60766-62e6-4f26-b604-3aebff60102f",
+        "name": "Edit Fields"
+      }
+    ],
+    "connections": {
+      "Pipedrive Trigger": {
+        "main": [
+          [
+            {
+              "node": "HTTP Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "HTTP Request": {
+        "main": [
+          [
+            {
+              "node": "Edit Fields",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "nodeGroups": [],
+    "authors": "Automações  Medical Spin",
+    "name": "Version 1411c279",
+    "description": "",
+    "autosaved": true,
+    "createdAt": "2026-12-03T22:33:44.526Z",
+    "updatedAt": "2026-12-03T22:34:01.298Z"
+  }
+}
