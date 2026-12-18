@@ -1,0 +1,792 @@
+{
+  "id": "CafXpRSIEGujMiic",
+  "name": "My workflow 9",
+  "active": true,
+  "activeVersionId": "18f005e8-41fb-4c87-810a-5e7a0789427d",
+  "createdAt": "2026-12-10T16:16:58.526Z",
+  "updatedAt": "2026-12-10T16:18:14.622Z",
+  "isArchived": false,
+  "versionId": "18f005e8-41fb-4c87-810a-5e7a0789427d",
+  "triggerCount": 1,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "2c3b4086-4723-40a6-be06-15870a5fbf6c",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "046aa8a5-9b22-418d-8e0a-b76c17a06b03",
+      "name": "Webhook",
+      "webhookId": "2c3b4086-4723-40a6-be06-15870a5fbf6c"
+    }
+  ],
+  "connections": {},
+  "nodeGroups": [],
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "n8n.medicalspin.com.br",
+            "user-agent": "serverfinops/1.0",
+            "content-length": "11423",
+            "accept": "*/*",
+            "accept-encoding": "gzip, deflate",
+            "content-type": "application/json",
+            "x-finops-event": "finops.report",
+            "x-forwarded-for": "10.0.1.1",
+            "x-forwarded-host": "n8n.medicalspin.com.br",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "969a3d274822",
+            "x-real-ip": "10.0.1.1"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "event": "finops.report",
+            "version": 1,
+            "generated_at": "2026-12-10T13:17:58-03:00",
+            "trigger": "manual",
+            "period": {
+              "start": "2026-11-28T03:00:00-03:00",
+              "end": "2026-12-10T13:17:58-03:00",
+              "days": 12.43,
+              "samples": 48,
+              "coverage_pct": 1.3
+            },
+            "currency": "$18,49",
+            "invoice": {
+              "amount": 22.79,
+              "contracted_total": 0,
+              "difference": null,
+              "estimated": false,
+              "note": ""
+            },
+            "idle_mode": "proportional",
+            "resources": [
+              {
+                "key": "cpu",
+                "label": "CPU",
+                "unit": "vCPU",
+                "contracted": 2,
+                "weight_pct": 35,
+                "pool_cost": 7.9765,
+                "capacity_effective": 2,
+                "used_total": 0.1172,
+                "utilization_pct": 5.8582,
+                "idle_cost": 7.5092,
+                "idle_unallocated": 0,
+                "flag": null
+              },
+              {
+                "key": "ram",
+                "label": "Memória RAM",
+                "unit": "GiB",
+                "contracted": 8,
+                "weight_pct": 35,
+                "pool_cost": 7.9765,
+                "capacity_effective": 8,
+                "used_total": 3.4134,
+                "utilization_pct": 42.6681,
+                "idle_cost": 4.5731,
+                "idle_unallocated": 0,
+                "flag": null
+              },
+              {
+                "key": "disk",
+                "label": "Disco",
+                "unit": "GiB",
+                "contracted": 80,
+                "weight_pct": 20,
+                "pool_cost": 4.558,
+                "capacity_effective": 80,
+                "used_total": 14.9416,
+                "utilization_pct": 18.677,
+                "idle_cost": 3.7067,
+                "idle_unallocated": 0,
+                "flag": null
+              },
+              {
+                "key": "network",
+                "label": "Tráfego de rede",
+                "unit": "GB/ciclo",
+                "contracted": 0.004,
+                "weight_pct": 10,
+                "pool_cost": 2.279,
+                "capacity_effective": 1.1767,
+                "used_total": 1.1767,
+                "utilization_pct": 100,
+                "idle_cost": 0,
+                "idle_unallocated": 0,
+                "flag": "uso_acima_da_capacidade"
+              }
+            ],
+            "totals": {
+              "allocated_to_apps": 22.79,
+              "idle_unallocated": 0
+            },
+            "apps": [
+              {
+                "name": "3vevao0yoarzcindrifvf7xv",
+                "kind": "compose",
+                "containers": 3,
+                "cost_total": 7.0382,
+                "cost_used": 1.8558,
+                "cost_idle_share": 5.1825,
+                "pct_of_invoice": 30.88,
+                "by_resource": {
+                  "cpu": {
+                    "used": 0.0301,
+                    "pct_of_capacity": 1.504,
+                    "cost_used": 0.12,
+                    "cost_idle_share": 1.9279
+                  },
+                  "ram": {
+                    "used": 1.3312,
+                    "pct_of_capacity": 16.6406,
+                    "cost_used": 1.3273,
+                    "cost_idle_share": 1.7835
+                  },
+                  "disk": {
+                    "used": 5.9298,
+                    "pct_of_capacity": 7.4122,
+                    "cost_used": 0.3378,
+                    "cost_idle_share": 1.4711
+                  },
+                  "network": {
+                    "used": 0.0365,
+                    "pct_of_capacity": 3.0983,
+                    "cost_used": 0.0706,
+                    "cost_idle_share": 0
+                  }
+                }
+              },
+              {
+                "name": "Coolify (sistema)",
+                "kind": "system",
+                "containers": 5,
+                "cost_total": 6.3218,
+                "cost_used": 2.5169,
+                "cost_idle_share": 3.8048,
+                "pct_of_invoice": 27.74,
+                "by_resource": {
+                  "cpu": {
+                    "used": 0.0406,
+                    "pct_of_capacity": 2.0307,
+                    "cost_used": 0.162,
+                    "cost_idle_share": 2.6031
+                  },
+                  "ram": {
+                    "used": 0.6436,
+                    "pct_of_capacity": 8.0449,
+                    "cost_used": 0.6417,
+                    "cost_idle_share": 0.8622
+                  },
+                  "disk": {
+                    "used": 1.3687,
+                    "pct_of_capacity": 1.7109,
+                    "cost_used": 0.078,
+                    "cost_idle_share": 0.3395
+                  },
+                  "network": {
+                    "used": 0.8443,
+                    "pct_of_capacity": 71.7525,
+                    "cost_used": 1.6352,
+                    "cost_idle_share": 0
+                  }
+                }
+              },
+              {
+                "name": "www4kggggc4c8k8ow4w8g4g0",
+                "kind": "compose",
+                "containers": 3,
+                "cost_total": 4.2353,
+                "cost_used": 1.4253,
+                "cost_idle_share": 2.81,
+                "pct_of_invoice": 18.58,
+                "by_resource": {
+                  "cpu": {
+                    "used": 0.019,
+                    "pct_of_capacity": 0.9512,
+                    "cost_used": 0.0759,
+                    "cost_idle_share": 1.2192
+                  },
+                  "ram": {
+                    "used": 0.701,
+                    "pct_of_capacity": 8.7627,
+                    "cost_used": 0.699,
+                    "cost_idle_share": 0.9392
+                  },
+                  "disk": {
+                    "used": 2.6266,
+                    "pct_of_capacity": 3.2833,
+                    "cost_used": 0.1497,
+                    "cost_idle_share": 0.6516
+                  },
+                  "network": {
+                    "used": 0.2586,
+                    "pct_of_capacity": 21.9761,
+                    "cost_used": 0.5008,
+                    "cost_idle_share": 0
+                  }
+                }
+              },
+              {
+                "name": "j0o08ok8sgwc4cog04w0owok",
+                "kind": "compose",
+                "containers": 3,
+                "cost_total": 1.2554,
+                "cost_used": 0.3643,
+                "cost_idle_share": 0.891,
+                "pct_of_invoice": 5.51,
+                "by_resource": {
+                  "cpu": {
+                    "used": 0.0015,
+                    "pct_of_capacity": 0.0742,
+                    "cost_used": 0.0059,
+                    "cost_idle_share": 0.0952
+                  },
+                  "ram": {
+                    "used": 0.2526,
+                    "pct_of_capacity": 3.157,
+                    "cost_used": 0.2518,
+                    "cost_idle_share": 0.3384
+                  },
+                  "disk": {
+                    "used": 1.8443,
+                    "pct_of_capacity": 2.3053,
+                    "cost_used": 0.1051,
+                    "cost_idle_share": 0.4575
+                  },
+                  "network": {
+                    "used": 0.0008,
+                    "pct_of_capacity": 0.0666,
+                    "cost_used": 0.0015,
+                    "cost_idle_share": 0
+                  }
+                }
+              },
+              {
+                "name": "wtvbehwzudqsgzua2acopukq",
+                "kind": "compose",
+                "containers": 1,
+                "cost_total": 0.688,
+                "cost_used": 0.131,
+                "cost_idle_share": 0.557,
+                "pct_of_invoice": 3.02,
+                "by_resource": {
+                  "cpu": {
+                    "used": 0.0059,
+                    "pct_of_capacity": 0.2968,
+                    "cost_used": 0.0237,
+                    "cost_idle_share": 0.3804
+                  },
+                  "ram": {
+                    "used": 0.0968,
+                    "pct_of_capacity": 1.2106,
+                    "cost_used": 0.0966,
+                    "cost_idle_share": 0.1297
+                  },
+                  "disk": {
+                    "used": 0.1888,
+                    "pct_of_capacity": 0.236,
+                    "cost_used": 0.0108,
+                    "cost_idle_share": 0.0468
+                  },
+                  "network": {
+                    "used": 0,
+                    "pct_of_capacity": 0.0011,
+                    "cost_used": 0,
+                    "cost_idle_share": 0
+                  }
+                }
+              },
+              {
+                "name": "g4w4gw4cso8s048gg04wc0s4",
+                "kind": "compose",
+                "containers": 1,
+                "cost_total": 0.5935,
+                "cost_used": 0.0421,
+                "cost_idle_share": 0.5514,
+                "pct_of_invoice": 2.6,
+                "by_resource": {
+                  "cpu": {
+                    "used": 0.0081,
+                    "pct_of_capacity": 0.4054,
+                    "cost_used": 0.0323,
+                    "cost_idle_share": 0.5196
+                  },
+                  "ram": {
+                    "used": 0.0036,
+                    "pct_of_capacity": 0.0454,
+                    "cost_used": 0.0036,
+                    "cost_idle_share": 0.0049
+                  },
+                  "disk": {
+                    "used": 0.1086,
+                    "pct_of_capacity": 0.1357,
+                    "cost_used": 0.0062,
+                    "cost_idle_share": 0.0269
+                  },
+                  "network": {
+                    "used": 0,
+                    "pct_of_capacity": 0.0004,
+                    "cost_used": 0,
+                    "cost_idle_share": 0
+                  }
+                }
+              },
+              {
+                "name": "engoxajmzldnup8heibybuzt",
+                "kind": "compose",
+                "containers": 1,
+                "cost_total": 0.5757,
+                "cost_used": 0.0868,
+                "cost_idle_share": 0.4889,
+                "pct_of_invoice": 2.53,
+                "by_resource": {
+                  "cpu": {
+                    "used": 0.0058,
+                    "pct_of_capacity": 0.289,
+                    "cost_used": 0.0231,
+                    "cost_idle_share": 0.3704
+                  },
+                  "ram": {
+                    "used": 0.0526,
+                    "pct_of_capacity": 0.6575,
+                    "cost_used": 0.0524,
+                    "cost_idle_share": 0.0705
+                  },
+                  "disk": {
+                    "used": 0.1932,
+                    "pct_of_capacity": 0.2416,
+                    "cost_used": 0.011,
+                    "cost_idle_share": 0.0479
+                  },
+                  "network": {
+                    "used": 0.0002,
+                    "pct_of_capacity": 0.0139,
+                    "cost_used": 0.0003,
+                    "cost_idle_share": 0
+                  }
+                }
+              },
+              {
+                "name": "1clmvepjwptogjfvvv2ujsav",
+                "kind": "compose",
+                "containers": 2,
+                "cost_total": 0.5268,
+                "cost_used": 0.0779,
+                "cost_idle_share": 0.4489,
+                "pct_of_invoice": 2.31,
+                "by_resource": {
+                  "cpu": {
+                    "used": 0.0054,
+                    "pct_of_capacity": 0.2713,
+                    "cost_used": 0.0216,
+                    "cost_idle_share": 0.3477
+                  },
+                  "ram": {
+                    "used": 0.0454,
+                    "pct_of_capacity": 0.568,
+                    "cost_used": 0.0453,
+                    "cost_idle_share": 0.0609
+                  },
+                  "disk": {
+                    "used": 0.1626,
+                    "pct_of_capacity": 0.2033,
+                    "cost_used": 0.0093,
+                    "cost_idle_share": 0.0403
+                  },
+                  "network": {
+                    "used": 0.0009,
+                    "pct_of_capacity": 0.0727,
+                    "cost_used": 0.0017,
+                    "cost_idle_share": 0
+                  }
+                }
+              },
+              {
+                "name": "icw80o4owko0wgokocs80w40",
+                "kind": "compose",
+                "containers": 1,
+                "cost_total": 0.4484,
+                "cost_used": 0.1686,
+                "cost_idle_share": 0.2798,
+                "pct_of_invoice": 1.97,
+                "by_resource": {
+                  "cpu": {
+                    "used": 0.0006,
+                    "pct_of_capacity": 0.0317,
+                    "cost_used": 0.0025,
+                    "cost_idle_share": 0.0406
+                  },
+                  "ram": {
+                    "used": 0.12,
+                    "pct_of_capacity": 1.4998,
+                    "cost_used": 0.1196,
+                    "cost_idle_share": 0.1607
+                  },
+                  "disk": {
+                    "used": 0.3162,
+                    "pct_of_capacity": 0.3952,
+                    "cost_used": 0.018,
+                    "cost_idle_share": 0.0784
+                  },
+                  "network": {
+                    "used": 0.0147,
+                    "pct_of_capacity": 1.2463,
+                    "cost_used": 0.0284,
+                    "cost_idle_share": 0
+                  }
+                }
+              },
+              {
+                "name": "o54f4pkvop86sml8zd8jejyx",
+                "kind": "compose",
+                "containers": 1,
+                "cost_total": 0.4048,
+                "cost_used": 0.1679,
+                "cost_idle_share": 0.237,
+                "pct_of_invoice": 1.78,
+                "by_resource": {
+                  "cpu": {
+                    "used": 0.0001,
+                    "pct_of_capacity": 0.0032,
+                    "cost_used": 0.0003,
+                    "cost_idle_share": 0.0041
+                  },
+                  "ram": {
+                    "used": 0.1153,
+                    "pct_of_capacity": 1.4409,
+                    "cost_used": 0.1149,
+                    "cost_idle_share": 0.1544
+                  },
+                  "disk": {
+                    "used": 0.3162,
+                    "pct_of_capacity": 0.3952,
+                    "cost_used": 0.018,
+                    "cost_idle_share": 0.0784
+                  },
+                  "network": {
+                    "used": 0.0179,
+                    "pct_of_capacity": 1.5213,
+                    "cost_used": 0.0347,
+                    "cost_idle_share": 0
+                  }
+                }
+              },
+              {
+                "name": "fs0c8kgow4kok4okw484kwkg",
+                "kind": "compose",
+                "containers": 1,
+                "cost_total": 0.2282,
+                "cost_used": 0.0719,
+                "cost_idle_share": 0.1563,
+                "pct_of_invoice": 1,
+                "by_resource": {
+                  "cpu": {
+                    "used": 0,
+                    "pct_of_capacity": 0.0003,
+                    "cost_used": 0,
+                    "cost_idle_share": 0.0003
+                  },
+                  "ram": {
+                    "used": 0.0503,
+                    "pct_of_capacity": 0.6293,
+                    "cost_used": 0.0502,
+                    "cost_idle_share": 0.0674
+                  },
+                  "disk": {
+                    "used": 0.3569,
+                    "pct_of_capacity": 0.4461,
+                    "cost_used": 0.0203,
+                    "cost_idle_share": 0.0885
+                  },
+                  "network": {
+                    "used": 0.0007,
+                    "pct_of_capacity": 0.0577,
+                    "cost_used": 0.0013,
+                    "cost_idle_share": 0
+                  }
+                }
+              },
+              {
+                "name": "postgres-clean",
+                "kind": "container",
+                "containers": 0,
+                "cost_total": 0.1904,
+                "cost_used": 0.0356,
+                "cost_idle_share": 0.1548,
+                "pct_of_invoice": 0.84,
+                "by_resource": {
+                  "cpu": {
+                    "used": 0,
+                    "pct_of_capacity": 0,
+                    "cost_used": 0,
+                    "cost_idle_share": 0
+                  },
+                  "ram": {
+                    "used": 0,
+                    "pct_of_capacity": 0,
+                    "cost_used": 0,
+                    "cost_idle_share": 0
+                  },
+                  "disk": {
+                    "used": 0.624,
+                    "pct_of_capacity": 0.78,
+                    "cost_used": 0.0356,
+                    "cost_idle_share": 0.1548
+                  },
+                  "network": {
+                    "used": 0,
+                    "pct_of_capacity": 0,
+                    "cost_used": 0,
+                    "cost_idle_share": 0
+                  }
+                }
+              },
+              {
+                "name": "pg_recovery",
+                "kind": "container",
+                "containers": 0,
+                "cost_total": 0.1865,
+                "cost_used": 0.0348,
+                "cost_idle_share": 0.1516,
+                "pct_of_invoice": 0.82,
+                "by_resource": {
+                  "cpu": {
+                    "used": 0,
+                    "pct_of_capacity": 0,
+                    "cost_used": 0,
+                    "cost_idle_share": 0
+                  },
+                  "ram": {
+                    "used": 0,
+                    "pct_of_capacity": 0,
+                    "cost_used": 0,
+                    "cost_idle_share": 0
+                  },
+                  "disk": {
+                    "used": 0.6112,
+                    "pct_of_capacity": 0.764,
+                    "cost_used": 0.0348,
+                    "cost_idle_share": 0.1516
+                  },
+                  "network": {
+                    "used": 0,
+                    "pct_of_capacity": 0,
+                    "cost_used": 0,
+                    "cost_idle_share": 0
+                  }
+                }
+              },
+              {
+                "name": "buildx_buildkit_coolify-railpack0",
+                "kind": "container",
+                "containers": 0,
+                "cost_total": 0.0737,
+                "cost_used": 0.0138,
+                "cost_idle_share": 0.0599,
+                "pct_of_invoice": 0.32,
+                "by_resource": {
+                  "cpu": {
+                    "used": 0,
+                    "pct_of_capacity": 0,
+                    "cost_used": 0,
+                    "cost_idle_share": 0
+                  },
+                  "ram": {
+                    "used": 0,
+                    "pct_of_capacity": 0,
+                    "cost_used": 0,
+                    "cost_idle_share": 0
+                  },
+                  "disk": {
+                    "used": 0.2415,
+                    "pct_of_capacity": 0.3019,
+                    "cost_used": 0.0138,
+                    "cost_idle_share": 0.0599
+                  },
+                  "network": {
+                    "used": 0,
+                    "pct_of_capacity": 0,
+                    "cost_used": 0,
+                    "cost_idle_share": 0
+                  }
+                }
+              },
+              {
+                "name": "liqajkdms99jjysctukbv9fa",
+                "kind": "container",
+                "containers": 1,
+                "cost_total": 0.0135,
+                "cost_used": 0.0025,
+                "cost_idle_share": 0.011,
+                "pct_of_invoice": 0.06,
+                "by_resource": {
+                  "cpu": {
+                    "used": 0,
+                    "pct_of_capacity": 0,
+                    "cost_used": 0,
+                    "cost_idle_share": 0.0001
+                  },
+                  "ram": {
+                    "used": 0,
+                    "pct_of_capacity": 0.0003,
+                    "cost_used": 0,
+                    "cost_idle_share": 0
+                  },
+                  "disk": {
+                    "used": 0.0438,
+                    "pct_of_capacity": 0.0547,
+                    "cost_used": 0.0025,
+                    "cost_idle_share": 0.0109
+                  },
+                  "network": {
+                    "used": 0,
+                    "pct_of_capacity": 0,
+                    "cost_used": 0,
+                    "cost_idle_share": 0
+                  }
+                }
+              },
+              {
+                "name": "coolify-proxy-error-pages",
+                "kind": "container",
+                "containers": 1,
+                "cost_total": 0.0062,
+                "cost_used": 0.0048,
+                "cost_idle_share": 0.0014,
+                "pct_of_invoice": 0.03,
+                "by_resource": {
+                  "cpu": {
+                    "used": 0,
+                    "pct_of_capacity": 0.0004,
+                    "cost_used": 0,
+                    "cost_idle_share": 0.0006
+                  },
+                  "ram": {
+                    "used": 0.0003,
+                    "pct_of_capacity": 0.0041,
+                    "cost_used": 0.0003,
+                    "cost_idle_share": 0.0004
+                  },
+                  "disk": {
+                    "used": 0.0014,
+                    "pct_of_capacity": 0.0018,
+                    "cost_used": 0.0001,
+                    "cost_idle_share": 0.0004
+                  },
+                  "network": {
+                    "used": 0.0023,
+                    "pct_of_capacity": 0.1931,
+                    "cost_used": 0.0044,
+                    "cost_idle_share": 0
+                  }
+                }
+              },
+              {
+                "name": "coolify-proxy",
+                "kind": "compose",
+                "containers": 1,
+                "cost_total": 0.0037,
+                "cost_used": 0.001,
+                "cost_idle_share": 0.0027,
+                "pct_of_invoice": 0.02,
+                "by_resource": {
+                  "cpu": {
+                    "used": 0,
+                    "pct_of_capacity": 0,
+                    "cost_used": 0,
+                    "cost_idle_share": 0
+                  },
+                  "ram": {
+                    "used": 0.0006,
+                    "pct_of_capacity": 0.007,
+                    "cost_used": 0.0006,
+                    "cost_idle_share": 0.0007
+                  },
+                  "disk": {
+                    "used": 0.0079,
+                    "pct_of_capacity": 0.0098,
+                    "cost_used": 0.0004,
+                    "cost_idle_share": 0.0019
+                  },
+                  "network": {
+                    "used": 0,
+                    "pct_of_capacity": 0,
+                    "cost_used": 0,
+                    "cost_idle_share": 0
+                  }
+                }
+              }
+            ],
+            "warnings": [
+              "A coleta cobre apenas 1% do ciclo; os valores são uma estimativa.",
+              "Uso de Tráfego de rede acima da capacidade informada."
+            ]
+          },
+          "webhookUrl": "https://n8n.medicalspin.com.br/webhook/2c3b4086-4723-40a6-be06-15870a5fbf6c",
+          "executionMode": "production"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "meta": null,
+  "tags": [],
+  "shared": [
+    {
+      "role": "workflow:owner",
+      "workflowId": "CafXpRSIEGujMiic",
+      "projectId": "XZrA9Oiu8K5e6BgC",
+      "createdAt": "2026-12-10T16:16:58.526Z",
+      "updatedAt": "2026-12-10T16:16:58.526Z"
+    }
+  ],
+  "activeVersion": {
+    "versionId": "18f005e8-41fb-4c87-810a-5e7a0789427d",
+    "workflowId": "CafXpRSIEGujMiic",
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "2c3b4086-4723-40a6-be06-15870a5fbf6c",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.2,
+        "position": [
+          0,
+          0
+        ],
+        "id": "046aa8a5-9b22-418d-8e0a-b76c17a06b03",
+        "name": "Webhook",
+        "webhookId": "2c3b4086-4723-40a6-be06-15870a5fbf6c"
+      }
+    ],
+    "connections": {},
+    "nodeGroups": [],
+    "authors": "Automações  Medical Spin",
+    "name": "Version 18f005e8",
+    "description": "",
+    "autosaved": true,
+    "createdAt": "2026-12-10T16:17:01.291Z",
+    "updatedAt": "2026-12-10T16:17:08.320Z"
+  }
+}
