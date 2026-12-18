@@ -1,0 +1,2716 @@
+{
+  "id": "JQxnWZsYYRGoIjT2",
+  "name": "[INFRA] Painel de conexão WPP",
+  "active": true,
+  "activeVersionId": "4ebb5496-58d3-413c-9142-8b0b7915f4eb",
+  "createdAt": "2025-11-17T14:00:18.205Z",
+  "updatedAt": "2026-12-17T14:43:53.650Z",
+  "isArchived": false,
+  "versionId": "4ebb5496-58d3-413c-9142-8b0b7915f4eb",
+  "triggerCount": 6,
+  "nodes": [
+    {
+      "parameters": {
+        "html": "<!DOCTYPE html>\n<html lang=\"pt-BR\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n<title>Painel de Instâncias WhatsApp | Medical Spin</title>\n<style>\n*{box-sizing:border-box}\n:root{--blue:#2e7dff;--blue-dark:#1d5cd8;--bg:#f4f6fa;--text:#202938;--muted:#667085;--border:#e4e7ec;--green:#16813d;--red:#b42318}\nbody{font-family:Arial,sans-serif;background:var(--bg);color:var(--text);margin:0;padding:20px}\nbutton{border:0;padding:10px 14px;border-radius:7px;background:var(--blue);color:#fff;font-weight:bold;cursor:pointer}\nbutton:hover{background:var(--blue-dark)}button:disabled{opacity:.55;cursor:wait}\ninput,textarea{width:100%;padding:12px;border:1px solid #d0d5dd;border-radius:7px;font:14px Arial,sans-serif}\ntextarea{min-height:100px;resize:vertical}\nlabel{display:block;font-weight:bold;margin:16px 0 7px}\n.login{max-width:380px;margin:100px auto;padding:30px;background:#fff;border-radius:12px;box-shadow:0 3px 15px #0002;text-align:center}\n.login input{margin:15px 0}.login button{width:100%}#erro{color:var(--red)}\n#painel{display:none;max-width:1700px;margin:auto}\n.topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px}\n.card{background:#fff;padding:20px;border-radius:12px;box-shadow:0 3px 12px #0001;margin-bottom:20px}\n.summary{display:grid;grid-template-columns:repeat(4,minmax(140px,1fr));gap:12px;margin-bottom:20px}\n.metric{background:#fff;border-radius:10px;padding:16px;box-shadow:0 2px 8px #0000000d}\n.metric span{display:block;color:var(--muted);font-size:13px;margin-bottom:8px}.metric strong{font-size:24px}\n.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:15px 0}\n.toolbar input{max-width:360px}.table-container{overflow:auto;border:1px solid var(--border);border-radius:8px}\ntable{width:100%;border-collapse:collapse;background:#fff;min-width:1250px}\nth,td{padding:12px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}\nth{background:#edf3ff;color:#234a91;font-size:12px;text-transform:uppercase;letter-spacing:.03em;position:sticky;top:0}\ntr:hover td{background:#f8fbff}\ntd{font-size:13px;white-space:normal;max-width:220px;overflow-wrap:anywhere}\n.cell-main{font-weight:bold}.cell-sub{font-size:12px;color:var(--muted);margin-top:5px}\n.status{display:inline-block;padding:5px 9px;border-radius:20px;font-size:12px;font-weight:bold;white-space:nowrap}\n.status-open{background:#e7f6ec;color:#067647}.status-closed{background:#feeceb;color:#b42318}.status-unknown{background:#f2f4f7;color:#475467}\n.doc-text{white-space:pre-wrap;max-width:260px;line-height:1.45}.empty-doc{color:#98a2b3;font-style:italic}\n.avatar{width:38px;height:38px;border-radius:50%;object-fit:cover}\n.actions{display:flex;gap:6px;flex-wrap:wrap}.btn-document{background:#475467}.btn-connect{background:#1677c8}.btn-logout{background:#475467}.btn-save{background:var(--green)}.btn-refresh{background:#667085}\n#documentacao{display:none}.instance-info{padding:14px;background:#f1f5ff;border-radius:7px;margin-bottom:15px}\n.instance-info p{margin:6px 0}.actions-form{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}\n#mensagem{font-size:13px;margin-top:12px}.muted{color:var(--muted)}\n#qrcode-overlay{display:none;position:fixed;inset:0;z-index:9999;background:rgba(16,24,40,.62);backdrop-filter:blur(3px);align-items:center;justify-content:center;padding:18px}\n#qrcode-box{display:none;text-align:center;width:min(460px,100%);max-height:90vh;overflow:auto;margin:0;position:relative;box-shadow:0 18px 55px #0004}\n#qrImage{width:280px;max-width:100%;display:block;margin:18px auto}\n.btn-close-qr{position:absolute;top:10px;right:10px;background:#667085;padding:7px 11px;font-size:18px}\n#statusInstancias{font-size:13px;color:var(--muted)}.error-row{color:var(--red)}\n@media(max-width:800px){body{padding:10px}.summary{grid-template-columns:repeat(2,minmax(120px,1fr))}.card{padding:14px}.topbar h1{font-size:24px}}\n</style>\n</head>\n<body>\n<div class=\"login\" id=\"login\">\n  <h2>🔐 Painel de Instâncias</h2><p>Medical Spin</p>\n  <input type=\"password\" id=\"senha\" placeholder=\"Digite sua senha\" autocomplete=\"current-password\">\n  <button id=\"btnLogin\" onclick=\"entrar()\">Acessar painel</button><p id=\"erro\"></p>\n</div>\n\n<div id=\"painel\">\n  <div class=\"topbar\"><h1>📋 Painel de Instâncias</h1><button class=\"btn-logout\" onclick=\"sair()\">Sair</button></div>\n\n  <div class=\"summary\">\n    <div class=\"metric\"><span>Total de instâncias</span><strong id=\"totalInstancias\">—</strong></div>\n    <div class=\"metric\"><span>Conectadas</span><strong id=\"totalConectadas\">—</strong></div>\n    <div class=\"metric\"><span>Desconectadas</span><strong id=\"totalDesconectadas\">—</strong></div>\n    <div class=\"metric\"><span>Com documentação</span><strong id=\"totalDocumentadas\">—</strong></div>\n  </div>\n\n  <section class=\"card\">\n    <h2>Instâncias WhatsApp</h2>\n    <p class=\"muted\">As informações da documentação aparecem diretamente nesta tabela. Use “Documentar” para editar.</p>\n    <div class=\"toolbar\">\n      <input id=\"filtroInstancias\" type=\"search\" placeholder=\"Buscar por nome, ID, número ou finalidade...\" oninput=\"filtrarInstancias()\">\n      <button class=\"btn-refresh\" id=\"btnAtualizar\" onclick=\"carregarInstancias()\">↻ Atualizar dados</button>\n    </div>\n    <div class=\"table-container\">\n      <table>\n        <thead><tr>\n          <th>ID</th><th>Instância / Nome</th><th>Status</th><th>Dono / Número</th><th>Perfil</th><th>Foto</th><th>Integração</th>\n          <th>Finalidade</th><th>Automações n8n</th><th>Observações</th><th>Ações</th>\n        </tr></thead>\n        <tbody id=\"listaInstancias\"></tbody>\n      </table>\n    </div>\n    <p id=\"statusInstancias\">Faça login para carregar as instâncias.</p>\n  </section>\n\n  <section class=\"card\" id=\"documentacao\">\n    <h2>📝 Documentação da instância</h2>\n    <div class=\"instance-info\">\n      <p><strong>Nome:</strong> <span id=\"nomeInstancia\"></span></p>\n      <p><strong>ID:</strong> <span id=\"idInstancia\"></span></p>\n      <p><strong>Status:</strong> <span id=\"statusInstancia\"></span></p>\n    </div>\n    <label for=\"finalidade\">Finalidade</label><textarea id=\"finalidade\" placeholder=\"Descreva a finalidade desta instância...\"></textarea>\n    <label for=\"workflows\">Automações n8n vinculadas</label><textarea id=\"workflows\" placeholder=\"Informe os nomes dos workflows e suas respectivas funções. Uma automação por linha...\"></textarea>\n    <label for=\"observacoes\">Observações</label><textarea id=\"observacoes\" placeholder=\"Informações adicionais sobre esta instância...\"></textarea>\n    <div class=\"actions-form\">\n      <button class=\"btn-save\" id=\"btnSalvar\" onclick=\"salvarDocumentacao()\">💾 Salvar documentação</button>\n      <button class=\"btn-refresh\" onclick=\"consultarDocumentacao()\">↻ Recarregar</button>\n      <button class=\"btn-document\" onclick=\"fecharDocumentacao()\">Fechar</button>\n    </div>\n    <p id=\"mensagem\"></p>\n  </section>\n\n  <div id=\"qrcode-overlay\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"qrTitulo\">\n<section class=\"card\" id=\"qrcode-box\">\n<button class=\"btn-close-qr\" type=\"button\" aria-label=\"Fechar QR Code\" onclick=\"fecharQR()\">×</button>\n<h2 id=\"qrTitulo\">🔐 QR Code de conexão</h2><p>Escaneie o código utilizando o WhatsApp.</p>\n<img id=\"qrImage\" alt=\"QR Code de conexão\">\n<p class=\"muted\">Este cartão será fechado automaticamente quando a instância conectar.</p>\n</section></div>\n</div>\n\n<script>\nconst CONFIG = {\n  evolutionURL: \"https://evolutionapi.medicalspin.com.br/instance/fetchInstances\",\n  // Por segurança, evite manter a chave da Evolution exposta no código do navegador.\n  // Ideal: realizar esta chamada por um backend/proxy protegido.\n  evolutionKey: \"VbO79UdpuRJbP6ijBCLzxs9wVTxQsYb6\",\n  webhookQR: \"https://n8n.medicalspin.com.br/webhook/atualizar-qr-code1\",\n  webhookLogin: \"https://n8n.medicalspin.com.br/webhook/painel-login\",\n  webhookGet: \"https://n8n.medicalspin.com.br/webhook/painel-documentacao-get\",\n  webhookSave: \"https://n8n.medicalspin.com.br/webhook/painel-documentacao-save\",\n  webhookStatus: \"https://n8n.medicalspin.com.br/webhook/status-instancia\",\n  intervaloMonitoramento: 10000 // verifica o status a cada 10 segundos\n};\n\n// Estado do monitoramento de desconexões\nlet statusAnteriorInstancias = new Map();\nlet primeiraCargaStatus = true;\nlet monitoramentoTimer = null;\nlet carregamentoEmAndamento = false;\n\nlet senhaSessao = null;\nlet instanciaSelecionada = null;\nlet qrObjectURL = null;\nlet qrInstanciaId = null;\nlet instanciasCarregadas = [];\n\nasync function requisicaoN8N(url, dados) {\n  const response = await fetch(url, {\n    method: \"POST\",\n    headers: {\"Content-Type\":\"application/json\"},\n    body: JSON.stringify(dados)\n  });\n  if (!response.ok) throw new Error(\"Erro HTTP \" + response.status);\n  return response.json();\n}\n\nasync function entrar() {\n  const senha = document.getElementById(\"senha\").value;\n  const erro = document.getElementById(\"erro\");\n  const botao = document.getElementById(\"btnLogin\");\n  if (!senha) { erro.textContent = \"Informe a senha.\"; return; }\n  botao.disabled = true; erro.textContent = \"Validando acesso...\";\n  try {\n    const resultado = await requisicaoN8N(CONFIG.webhookLogin, {Senha:senha});\n    if (resultado.success !== true) throw new Error(\"Senha incorreta.\");\n    senhaSessao = senha;\n    document.getElementById(\"login\").style.display = \"none\";\n    document.getElementById(\"painel\").style.display = \"block\";\n    document.getElementById(\"senha\").value = \"\";\n    await carregarInstancias();\n    iniciarMonitoramentoStatus();\n  } catch(error) {\n    erro.textContent = error.message || \"Falha na autenticação.\";\n  } finally { botao.disabled = false; }\n}\n\nfunction sair() {\n  pararMonitoramentoStatus();\n  senhaSessao = null; instanciaSelecionada = null; instanciasCarregadas = [];\n  statusAnteriorInstancias = new Map();\n  primeiraCargaStatus = true;\n  document.getElementById(\"painel\").style.display = \"none\";\n  document.getElementById(\"login\").style.display = \"block\";\n  document.getElementById(\"documentacao\").style.display = \"none\";\n  fecharQR();\n  document.getElementById(\"senha\").value = \"\";\n  document.getElementById(\"erro\").textContent = \"\";\n  if (qrObjectURL) { URL.revokeObjectURL(qrObjectURL); qrObjectURL = null; }\n}\n\nfunction criarCelula(valor, classe=\"\") {\n  const td = document.createElement(\"td\");\n  if (classe) td.className = classe;\n  td.textContent = valor == null || valor === \"\" ? \"—\" : String(valor);\n  return td;\n}\nfunction criarCelulaTexto(valor) {\n  const td = document.createElement(\"td\");\n  const div = document.createElement(\"div\");\n  div.className = valor ? \"doc-text\" : \"doc-text empty-doc\";\n  div.textContent = valor || \"Não documentado\";\n  td.appendChild(div);\n  return td;\n}\nfunction statusBadge(status) {\n  const td = document.createElement(\"td\");\n  const badge = document.createElement(\"span\");\n  const s = String(status || \"desconhecido\").toLowerCase();\n  badge.className = \"status \" + (s === \"open\" ? \"status-open\" : (s === \"close\" || s === \"closed\" ? \"status-closed\" : \"status-unknown\"));\n  badge.textContent = s === \"open\" ? \"● Conectado\" : (s === \"close\" || s === \"closed\" ? \"● Desconectado\" : status || \"Desconhecido\");\n  td.appendChild(badge);\n  return td;\n}\nfunction valorDoc(doc, campo) {\n  if (!doc) return \"\";\n  // Compatibilidade com os nomes de campos usados nos webhooks atuais.\n  if (campo === \"Finalidade\") return doc.Finalidade || doc.finalidade || \"\";\n  if (campo === \"Workflows\") return doc.Workflows || doc.workflows || \"\";\n  if (campo === \"Observacoes\") return doc.Observacoes || doc.observacoes || \"\";\n  return \"\";\n}\n\nasync function buscarDocumentacao(inst) {\n  try {\n    const resultado = await requisicaoN8N(CONFIG.webhookGet, {\n      Senha: senhaSessao,\n      Instancia: String(inst.id)\n    });\n    const doc = resultado.data || null;\n    return {\n      doc,\n      erro: resultado.success === false ? (resultado.message || \"Falha ao consultar\") : \"\"\n    };\n  } catch(error) {\n    return {doc:null, erro:error.message || \"Falha na consulta\"};\n  }\n}\n\nasync function carregarInstancias() {\n  const tbody = document.getElementById(\"listaInstancias\");\n  const status = document.getElementById(\"statusInstancias\");\n  const btn = document.getElementById(\"btnAtualizar\");\n\n  if (carregamentoEmAndamento) return;\n  carregamentoEmAndamento = true;\n  tbody.innerHTML = \"\";\n  status.textContent = \"Carregando instâncias e suas documentações...\";\n  btn.disabled = true;\n\n  try {\n    const response = await fetch(CONFIG.evolutionURL, {headers:{apikey:CONFIG.evolutionKey}});\n    if (!response.ok) throw new Error(\"Erro na Evolution API (HTTP \" + response.status + \").\");\n    const instancias = await response.json();\n    if (!Array.isArray(instancias)) throw new Error(\"Resposta inválida da Evolution API.\");\n\n    // Primeira carga estabelece a referência; não envia alertas de estados já desconectados.\n    let falhasWebhook = 0;\n    if (!primeiraCargaStatus) {\n      const transicoes = instancias.filter(inst =>\n        statusAnteriorInstancias.get(String(inst.id)) === \"open\" &&\n        normalizarStatus(inst.connectionStatus) === \"disconnected\"\n      );\n      const resultados = await Promise.allSettled(\n        transicoes.map(inst => enviarWebhookStatusInstancia(\n          inst, \"open\", inst.connectionStatus\n        ))\n      );\n      falhasWebhook = resultados.filter(r => r.status === \"rejected\").length;\n    }\n\n    statusAnteriorInstancias = new Map(\n      instancias.map(inst => [String(inst.id), normalizarStatus(inst.connectionStatus)])\n    );\n    primeiraCargaStatus = false;\n\n    const enriquecidas = await Promise.all(instancias.map(async inst => {\n      const consulta = await buscarDocumentacao(inst);\n      return {...inst, _doc:consulta.doc, _docErro:consulta.erro};\n    }));\n    instanciasCarregadas = enriquecidas;\n    if (qrInstanciaId !== null) {\n      const instanciaQR = instanciasCarregadas.find(i => String(i.id) === String(qrInstanciaId));\n      if (instanciaQR && normalizarStatus(instanciaQR.connectionStatus) === \"open\") fecharQR();\n    }\n    renderizarTabela(instanciasCarregadas);\n    atualizarResumo(instanciasCarregadas);\n\n    const errosDocs = enriquecidas.filter(inst => inst._docErro).length;\n    status.textContent = `${instancias.length} instância(s) encontrada(s). Monitoramento ativo: a cada ${CONFIG.intervaloMonitoramento/1000}s.` +\n      (errosDocs ? ` Falha ao consultar documentação de ${errosDocs} instância(s).` : \"\") +\n      (falhasWebhook ? ` Falha no envio de ${falhasWebhook} webhook(s) de status.` : \"\");\n  } catch(error) {\n    status.textContent = \"Erro: \" + error.message;\n  } finally {\n    btn.disabled = false;\n    carregamentoEmAndamento = false;\n  }\n}\n\nfunction normalizarStatus(status) {\n  const s = String(status || \"\").toLowerCase().trim();\n  if (s === \"open\") return \"open\";\n  if (s === \"close\" || s === \"closed\" || s === \"disconnected\") return \"disconnected\";\n  return s || \"unknown\";\n}\n\nasync function enviarWebhookStatusInstancia(instancia, statusAnterior, statusAtual) {\n  const payload = {\n    evento: \"instancia_desconectada\",\n    instanciaId: String(instancia.id || \"\"),\n    instanciaNome: instancia.name || \"\",\n    dono: instancia.ownerJid || \"\",\n    perfil: instancia.profileName || \"\",\n    integracao: instancia.integration || \"\",\n    statusAnterior,\n    statusAtual: statusAtual || \"\",\n    detectadoEm: new Date().toISOString()\n  };\n\n  const response = await fetch(CONFIG.webhookStatus, {\n    method: \"POST\",\n    headers: {\"Content-Type\":\"application/json\"},\n    body: JSON.stringify(payload)\n  });\n  if (!response.ok) throw new Error(\"Falha no webhook de status (HTTP \" + response.status + \")\");\n  return true;\n}\n\nfunction iniciarMonitoramentoStatus() {\n  pararMonitoramentoStatus();\n  monitoramentoTimer = setInterval(() => {\n    if (senhaSessao && document.getElementById(\"painel\").style.display !== \"none\") {\n      carregarInstancias();\n    }\n  }, CONFIG.intervaloMonitoramento);\n}\n\nfunction pararMonitoramentoStatus() {\n  if (monitoramentoTimer) {\n    clearInterval(monitoramentoTimer);\n    monitoramentoTimer = null;\n  }\n}\n\nfunction renderizarTabela(instancias) {\n  const tbody = document.getElementById(\"listaInstancias\");\n  tbody.innerHTML = \"\";\n  if (!instancias.length) {\n    const tr = document.createElement(\"tr\");\n    const td = criarCelula(\"Nenhuma instância encontrada.\");\n    td.colSpan = 11; tr.appendChild(td); tbody.appendChild(tr); return;\n  }\n  instancias.forEach(inst => {\n    const tr = document.createElement(\"tr\");\n    tr.appendChild(criarCelula(inst.id));\n    const nome = document.createElement(\"td\");\n    const main = document.createElement(\"div\"); main.className=\"cell-main\"; main.textContent=inst.name || \"Sem nome\";\n    const sub = document.createElement(\"div\"); sub.className=\"cell-sub\"; sub.textContent=inst.profileName || \"\";\n    nome.append(main,sub); tr.appendChild(nome);\n    tr.appendChild(statusBadge(inst.connectionStatus));\n    tr.appendChild(criarCelula(inst.ownerJid));\n    tr.appendChild(criarCelula(inst.profileName));\n    const foto = document.createElement(\"td\");\n    if (inst.profilePicUrl) {\n      const img = document.createElement(\"img\"); img.src=inst.profilePicUrl; img.className=\"avatar\"; img.alt=\"Foto do perfil\";\n      foto.appendChild(img);\n    } else foto.textContent=\"Sem foto\";\n    tr.appendChild(foto);\n    tr.appendChild(criarCelula(inst.integration));\n    tr.appendChild(criarCelulaTexto(valorDoc(inst._doc,\"Finalidade\")));\n    tr.appendChild(criarCelulaTexto(valorDoc(inst._doc,\"Workflows\")));\n    const obs = valorDoc(inst._doc,\"Observacoes\");\n    const obsTd = criarCelulaTexto(obs);\n    if (inst._docErro) {\n      const note = document.createElement(\"div\"); note.className=\"cell-sub error-row\";\n      note.textContent=\"Erro na consulta: \" + inst._docErro;\n      obsTd.appendChild(note);\n    }\n    tr.appendChild(obsTd);\n\n    const acoes = document.createElement(\"td\");\n    const wrap = document.createElement(\"div\"); wrap.className=\"actions\";\n    const btnDoc = document.createElement(\"button\"); btnDoc.textContent=\"Documentar\"; btnDoc.className=\"btn-document\";\n    btnDoc.onclick=()=>selecionarInstancia(inst);\n    const btnQR = document.createElement(\"button\"); btnQR.textContent=\"Conectar\"; btnQR.className=\"btn-connect\";\n    btnQR.onclick=()=>conectarInstancia(inst);\n    wrap.append(btnDoc,btnQR); acoes.appendChild(wrap); tr.appendChild(acoes);\n    tbody.appendChild(tr);\n  });\n}\nfunction atualizarResumo(instancias) {\n  const total=instancias.length;\n  const conectadas=instancias.filter(i=>String(i.connectionStatus).toLowerCase()===\"open\").length;\n  const documentadas=instancias.filter(i=>i._doc && (\n    valorDoc(i._doc,\"Finalidade\") || valorDoc(i._doc,\"Workflows\") || valorDoc(i._doc,\"Observacoes\")\n  )).length;\n  document.getElementById(\"totalInstancias\").textContent=total;\n  document.getElementById(\"totalConectadas\").textContent=conectadas;\n  document.getElementById(\"totalDesconectadas\").textContent=total-conectadas;\n  document.getElementById(\"totalDocumentadas\").textContent=documentadas;\n}\nfunction filtrarInstancias() {\n  const termo=document.getElementById(\"filtroInstancias\").value.trim().toLowerCase();\n  const filtradas=instanciasCarregadas.filter(inst=>{\n    const texto=[\n      inst.id,inst.name,inst.connectionStatus,inst.ownerJid,inst.profileName,inst.integration,\n      valorDoc(inst._doc,\"Finalidade\"),valorDoc(inst._doc,\"Workflows\"),valorDoc(inst._doc,\"Observacoes\")\n    ].join(\" \").toLowerCase();\n    return texto.includes(termo);\n  });\n  renderizarTabela(filtradas);\n}\n\nasync function selecionarInstancia(inst) {\n  instanciaSelecionada=inst;\n  document.getElementById(\"nomeInstancia\").textContent=inst.name || \"—\";\n  document.getElementById(\"idInstancia\").textContent=inst.id || \"—\";\n  document.getElementById(\"statusInstancia\").textContent=inst.connectionStatus || \"—\";\n  document.getElementById(\"documentacao\").style.display=\"block\";\n  document.getElementById(\"finalidade\").value=valorDoc(inst._doc,\"Finalidade\");\n  document.getElementById(\"workflows\").value=valorDoc(inst._doc,\"Workflows\");\n  document.getElementById(\"observacoes\").value=valorDoc(inst._doc,\"Observacoes\");\n  document.getElementById(\"mensagem\").textContent=\"\";\n  document.getElementById(\"documentacao\").scrollIntoView({behavior:\"smooth\"});\n}\nfunction fecharDocumentacao() {\n  document.getElementById(\"documentacao\").style.display=\"none\";\n  instanciaSelecionada=null;\n}\n\nasync function consultarDocumentacao() {\n  if (!instanciaSelecionada) return;\n  const mensagem=document.getElementById(\"mensagem\");\n  mensagem.textContent=\"Consultando documentação...\";\n  try {\n    const resultado=await requisicaoN8N(CONFIG.webhookGet,{\n      Senha:senhaSessao, Instancia:String(instanciaSelecionada.id)\n    });\n    const doc=resultado.data || {};\n    document.getElementById(\"finalidade\").value=valorDoc(doc,\"Finalidade\");\n    document.getElementById(\"workflows\").value=valorDoc(doc,\"Workflows\");\n    document.getElementById(\"observacoes\").value=valorDoc(doc,\"Observacoes\");\n    mensagem.textContent=resultado.data ? \"Documentação carregada.\" : \"Esta instância ainda não possui documentação.\";\n  } catch(error) { mensagem.textContent=\"Erro ao consultar documentação: \"+error.message; }\n}\n\nasync function salvarDocumentacao() {\n  if (!instanciaSelecionada || !senhaSessao) return;\n  const botao=document.getElementById(\"btnSalvar\");\n  const mensagem=document.getElementById(\"mensagem\");\n  botao.disabled=true; mensagem.textContent=\"Salvando documentação...\";\n  const dados={\n    Senha:senhaSessao,\n    Instancia:String(instanciaSelecionada.id),\n    Workflows:document.getElementById(\"workflows\").value.trim(),\n    Finalidade:document.getElementById(\"finalidade\").value.trim(),\n    Observacoes:document.getElementById(\"observacoes\").value.trim()\n  };\n  try {\n    const resultado=await requisicaoN8N(CONFIG.webhookSave,dados);\n    if (resultado.success !== true) throw new Error(resultado.message || \"Não foi possível salvar.\");\n    mensagem.textContent=\"✓ Documentação salva com sucesso!\";\n    // Atualiza a linha da instância com os dados recém-salvos.\n    instanciaSelecionada._doc={\n      Finalidade:dados.Finalidade, Workflows:dados.Workflows, Observacoes:dados.Observacoes\n    };\n    const idx=instanciasCarregadas.findIndex(i=>String(i.id)===String(instanciaSelecionada.id));\n    if(idx>=0) instanciasCarregadas[idx]._doc=instanciaSelecionada._doc;\n    renderizarTabela(instanciasCarregadas);\n    atualizarResumo(instanciasCarregadas);\n  } catch(error) { mensagem.textContent=\"Erro ao salvar: \"+error.message; }\n  finally { botao.disabled=false; }\n}\n\nfunction fecharQR() {\n  const overlay=document.getElementById(\"qrcode-overlay\");\n  const box=document.getElementById(\"qrcode-box\");\n  if (overlay) overlay.style.display=\"none\";\n  if (box) box.style.display=\"none\";\n  qrInstanciaId=null;\n  const img=document.getElementById(\"qrImage\");\n  if (img) img.removeAttribute(\"src\");\n  if (qrObjectURL) { URL.revokeObjectURL(qrObjectURL); qrObjectURL=null; }\n}\n\nasync function conectarInstancia(instancia) {\n  const overlay=document.getElementById(\"qrcode-overlay\");\n  const box=document.getElementById(\"qrcode-box\");\n  const img=document.getElementById(\"qrImage\");\n  qrInstanciaId=String(instancia.id);\n  overlay.style.display=\"flex\"; box.style.display=\"block\"; img.removeAttribute(\"src\");\n  try {\n    const response=await fetch(CONFIG.webhookQR,{\n      method:\"POST\",headers:{\"Content-Type\":\"application/json\"},body:JSON.stringify(instancia)\n    });\n    if(!response.ok) throw new Error(\"Erro ao solicitar QR Code.\");\n    const blob=await response.blob();\n    if(!blob.type.startsWith(\"image/\")) throw new Error(\"O webhook não retornou uma imagem.\");\n    if(qrObjectURL) URL.revokeObjectURL(qrObjectURL);\n    qrObjectURL=URL.createObjectURL(blob); img.src=qrObjectURL;\n  } catch(error) { fecharQR(); alert(error.message); }\n}\n\ndocument.getElementById(\"senha\").addEventListener(\"keydown\",event=>{if(event.key===\"Enter\") entrar();});\n</script>\n</body>\n</html>"
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        432,
+        480
+      ],
+      "id": "446e6986-3e51-4092-96f7-75bafb0a0f35",
+      "name": "somente buscar a instancia já criada1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6bf738f9-c439-46fc-911f-96d521ce7ea8",
+              "name": "endpoint",
+              "value": "https://n8n.medicalspin.com.br/webhook/atualizar-qr-code",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        480
+      ],
+      "id": "55ad9f73-f5c9-4e95-800f-8f17b392ff53",
+      "name": "Campos Dinâmicos1"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        656,
+        480
+      ],
+      "id": "ada0f09a-38cd-490f-8162-4b794d6462b6",
+      "name": "Gera Html Dinâmico1"
+    },
+    {
+      "parameters": {
+        "operation": "instance-connect",
+        "instanceName": "={{ $json.body.name }}"
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        448,
+        640
+      ],
+      "id": "95e56cac-e49d-4b15-a5fe-af135e245225",
+      "name": "Conexão EVO1",
+      "credentials": {
+        "evolutionApi": {
+          "id": "79qcaif6AQLNsa1x",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7997d699-2380-48aa-8dc3-b1eac974e16e",
+              "name": "base64",
+              "value": "={{ $json.data.base64.split(',').last() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        912,
+        624
+      ],
+      "id": "b74569f7-02b0-40e5-9115-98957e5fe96a",
+      "name": "Limpa o código base"
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "base64",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1120,
+        624
+      ],
+      "id": "cfec2e2d-a4d2-4bd5-b723-b717777f6fee",
+      "name": "Converte para base"
+    },
+    {
+      "parameters": {
+        "respondWith": "noData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        912,
+        800
+      ],
+      "id": "9dd2cfc5-4bd4-480a-8621-bc5523b92696",
+      "name": "gera mensagem de conectado!1",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "04bcabd0-34f6-4e7d-8329-0852b8593d8e",
+              "leftValue": "={{ $json.data.instance.state }}",
+              "rightValue": "open",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        640
+      ],
+      "id": "4a7c7e2e-be90-4cfe-980b-1061a48c9d3e",
+      "name": "validação se está conectado1"
+    },
+    {
+      "parameters": {
+        "respondWith": "binary",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1344,
+        624
+      ],
+      "id": "fa624d8a-b338-45c6-9e78-1d1f9d4c1490",
+      "name": "gerar dinamicamente qrcode1",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d7dfb0ca-c012-4726-a1f4-2f9d57fe81f7",
+              "name": "body.name",
+              "value": "={{ $json.body.name }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        640
+      ],
+      "id": "89958022-ccc9-4c2f-a3ae-05bac89bd3da",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "painel-login",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a9736d9a-322b-47eb-818d-4e3d5b521731",
+      "name": "Webhook Login",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        624,
+        352
+      ],
+      "webhookId": "685e7c18-46b3-485c-a983-ec96fe55bce3"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "sQ1oMVpPs5njJsRz",
+          "mode": "list",
+          "cachedResultName": "Painel de Instancias WPP Key",
+          "cachedResultUrl": "/projects/XZrA9Oiu8K5e6BgC/datatables/sQ1oMVpPs5njJsRz"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "Senha",
+              "keyValue": "={{ $('Webhook Login').first().json.body.Senha }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "f460e190-0526-49ee-b54b-1ff725a8fcb1",
+      "name": "Consultar senha",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        848,
+        480
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $('Webhook Login').first().json.body ?? {};\nconst rows = $input.all()\n  .map(item => item.json ?? {})\n  .filter(row => Object.keys(row).length > 0);\n\nconst senhaRecebida = String(body.Senha ?? '').trim();\nconst senhaExiste = senhaRecebida.length > 0 &&\n  rows.some(row => String(row.Senha ?? '').trim() === senhaRecebida);\n\nreturn [{\n  json: {\n    success: senhaExiste,\n    message: senhaExiste ? 'Acesso autorizado' : 'Senha inválida'\n  }\n}];"
+      },
+      "id": "a53dad41-2c0c-486d-8236-05fadc4b33b2",
+      "name": "Validar senha e montar resposta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1104,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "766bfa80-65c1-4f86-9f19-5072e1a29e24",
+      "name": "Responder ao painel",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1376,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "painel-documentacao-get",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "afa3c908-18b2-40fd-acbe-018a0489be71",
+      "name": "Webhook Consultar Documentação",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        624,
+        496
+      ],
+      "webhookId": "67909b4f-d5b6-405a-8698-1ec1666246a4"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "sQ1oMVpPs5njJsRz",
+          "mode": "list",
+          "cachedResultName": "Painel de Instancias WPP Key",
+          "cachedResultUrl": "/projects/XZrA9Oiu8K5e6BgC/datatables/sQ1oMVpPs5njJsRz"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "Senha",
+              "keyValue": "={{ $('Webhook Consultar Documentação').first().json.body.Senha }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "f622f147-9449-4568-b57c-9c5eb13f588a",
+      "name": "Validar senha na DataTable",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        848,
+        752
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $('Webhook Consultar Documentação').first().json.body ?? {};\nconst rows = $input.all()\n  .map(item => item.json ?? {})\n  .filter(row => Object.keys(row).length > 0);\nconst senha = String(body.Senha ?? '').trim();\nconst authorized = senha.length > 0 &&\n  rows.some(row => String(row.Senha ?? '').trim() === senha);\nreturn [{\n  json: {\n    authorized,\n    message: authorized ? 'Acesso autorizado' : 'Senha inválida',\n    Instancia: String(body.Instancia ?? '').trim()\n  }\n}];"
+      },
+      "id": "47be06b4-4d68-498e-938d-0f590afe4ad3",
+      "name": "Verificar autorização",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1088,
+        752
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "58c595ff-33e3-49f8-aea4-ea9222feebad",
+              "leftValue": "={{ $json.authorized }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "26b420aa-70bd-4445-afc6-af96a47967ca",
+      "name": "Senha válida?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1312,
+        752
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "dGThtJjzMfOrqnRD",
+          "mode": "list",
+          "cachedResultName": "Painel de Instancias WPP Workflows",
+          "cachedResultUrl": "/projects/XZrA9Oiu8K5e6BgC/datatables/dGThtJjzMfOrqnRD"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "Instancia",
+              "keyValue": "={{ $('Webhook Consultar Documentação').first().json.body.Instancia }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "a4eacad3-0f9a-449c-b07f-7094c8cf9b03",
+      "name": "Buscar documentação da instância",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1552,
+        624
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const row = $input.all()\n  .map(item => item.json ?? {})\n  .find(item => item.Instancia !== undefined);\n\nif (!row) {\n  return [{ json: { success: true, data: null } }];\n}\n\nreturn [{\n  json: {\n    success: true,\n    data: {\n      Instancia: String(row.Instancia ?? ''),\n      Workflows: String(row.Workflows ?? ''),\n      Finalidade: String(row.Finalidade ?? ''),\n      Observacoes: String(row.Observacoes ?? '')\n    }\n  }\n}];"
+      },
+      "id": "14643b06-801e-41f9-b919-1c12b170745c",
+      "name": "Formatar documentação",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1792,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "3d9bc47c-7aae-43e3-b697-0296fb815e96",
+      "name": "Responder documentação",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2032,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { success: false, message: 'Senha inválida' } }];"
+      },
+      "id": "8e6741c0-d5e5-4e81-8e0b-bd6f8a40899f",
+      "name": "Montar erro de autenticação",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1552,
+        880
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "bcae9449-0ab1-4df1-8957-fd9326434c79",
+      "name": "Responder acesso negado",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1792,
+        880
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "painel-documentacao-save",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "d5d01cb9-2270-4539-b913-76e3327579bc",
+      "name": "Webhook Salvar Documentação",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        624,
+        640
+      ],
+      "webhookId": "abbed413-dea1-4f73-9137-ef1cc6664dac"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $('Webhook Salvar Documentação').first().json.body ?? {};\nconst rows = $input.all()\n  .map(item => item.json ?? {})\n  .filter(row => Object.keys(row).length > 0);\nconst senha = String(body.Senha ?? '').trim();\nconst authorized = senha.length > 0 &&\n  rows.some(row => String(row.Senha ?? '').trim() === senha);\nconst instancia = String(body.Instancia ?? '').trim();\n\nreturn [{\n  json: {\n    authorized: authorized && instancia.length > 0,\n    message: !authorized ? 'Senha inválida' :\n      (!instancia ? 'Instância não informada' : 'Acesso autorizado')\n  }\n}];"
+      },
+      "id": "3f80314f-3d80-4951-990b-13976460fc11",
+      "name": "Verificar autorização e instância",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1088,
+        896
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "be625e1d-8878-47da-aa61-d2cd41b9adc0",
+              "leftValue": "={{ $json.authorized }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "cc4f6cb5-1d96-48d6-8fa5-80b234b6d6ba",
+      "name": "Pode salvar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1312,
+        896
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "dGThtJjzMfOrqnRD",
+          "mode": "list",
+          "cachedResultName": "Painel de Instancias WPP Workflows",
+          "cachedResultUrl": "/projects/XZrA9Oiu8K5e6BgC/datatables/dGThtJjzMfOrqnRD"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "Instancia",
+              "keyValue": "={{ String($('Webhook Salvar Documentação').first().json.body.Instancia ?? '').trim() }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Instancia": "={{ String($('Webhook Salvar Documentação').first().json.body.Instancia ?? '').trim() }}",
+            "Workflows": "={{ String($('Webhook Salvar Documentação').first().json.body.Workflows ?? '') }}",
+            "Observacoes": "={{ String($('Webhook Salvar Documentação').first().json.body.Observacoes ?? '') }}",
+            "Finalidade": "={{ String($('Webhook Salvar Documentação').first().json.body.finalidade ?? '') }}"
+          },
+          "matchingColumns": [
+            "Instancia"
+          ],
+          "schema": [
+            {
+              "id": "Instancia",
+              "displayName": "Instancia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Workflows",
+              "displayName": "Workflows",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Finalidade",
+              "displayName": "Finalidade",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Observacoes",
+              "displayName": "Observacoes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "id": "4abc263f-95d1-4d0a-a7a4-4f419660f46c",
+      "name": "Criar ou atualizar documentação",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1552,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  json: {\n    success: true,\n    message: 'Documentação salva com sucesso'\n  }\n}];"
+      },
+      "id": "45a4964f-1b09-4d86-b288-dde6f01ebafc",
+      "name": "Confirmar salvamento",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1792,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "a9857342-3f43-4ef6-8889-c209731c6235",
+      "name": "Responder salvamento",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2032,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const msg = $input.first().json.message || 'Não autorizado'; return [{ json: { success: false, message: msg } }];"
+      },
+      "id": "009b45c9-027b-4724-bbd4-a447abdbb2f8",
+      "name": "Montar erro",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1552,
+        1024
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "1798e0f3-fba8-4e3c-91df-108211461835",
+      "name": "Responder erro",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1792,
+        1024
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "sQ1oMVpPs5njJsRz",
+          "mode": "list",
+          "cachedResultName": "Painel de Instancias WPP Key",
+          "cachedResultUrl": "/projects/XZrA9Oiu8K5e6BgC/datatables/sQ1oMVpPs5njJsRz"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "Senha",
+              "keyValue": "={{ $('Webhook Salvar Documentação').first().json.body.Senha }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "26ca5f81-31d6-4664-97d1-6401b18e4ca2",
+      "name": "Validar senha na DataTable1",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        848,
+        896
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "status-instancia",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        -16,
+        640
+      ],
+      "id": "2caf297b-7ee0-4348-8427-68a634281ceb",
+      "name": "Webhook Status da Instância",
+      "webhookId": "d2ab1fc2-d223-47c7-b8ba-69256f3da8c8"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ddf7d7fc-af21-4967-832e-43758bfcad39",
+              "name": "instanciaNome",
+              "value": "={{ $json.body.instanciaNome }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        208,
+        768
+      ],
+      "id": "9f38fbf4-62e9-4675-8529-aeae3c1e01d8",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "sendTo": "desenvmedicalspin@gmail.com, contato@medicalspin.com.br",
+        "subject": "INSTÂNCIA DESCONECTADA",
+        "message": "=A instância {{ $json.instanciaNome }} foi desconectada. Automações que dependem dela falharão na próxima execução se a instância não for reconectada novamente.",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        432,
+        768
+      ],
+      "id": "a730b477-6685-48ab-a1ae-80ca5b2be82e",
+      "name": "Send a message",
+      "webhookId": "9f98fa47-68e0-4f5f-89bc-895ce8606869",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "KvJgpEKJ3c13wnGv",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "path": "medicalspin1",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -16,
+        352
+      ],
+      "id": "ea90ea49-3779-4c71-b11e-63ccf492668b",
+      "name": "Inicializa a pagina",
+      "webhookId": "cce5e6b5-f99a-48a3-8b18-cf524f03c4ce"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "atualizar-qr-code1",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -16,
+        496
+      ],
+      "id": "8d7e286a-b66e-4c4b-8637-98fe3844a285",
+      "name": "Atualiza qr code",
+      "webhookId": "f3988766-f52b-4be0-b0bd-254e485671a3"
+    }
+  ],
+  "connections": {
+    "somente buscar a instancia já criada1": {
+      "main": [
+        [
+          {
+            "node": "Gera Html Dinâmico1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Campos Dinâmicos1": {
+      "main": [
+        [
+          {
+            "node": "somente buscar a instancia já criada1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limpa o código base": {
+      "main": [
+        [
+          {
+            "node": "Converte para base",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Converte para base": {
+      "main": [
+        [
+          {
+            "node": "gerar dinamicamente qrcode1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "validação se está conectado1": {
+      "main": [
+        [
+          {
+            "node": "Limpa o código base",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "gera mensagem de conectado!1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conexão EVO1": {
+      "main": [
+        [
+          {
+            "node": "validação se está conectado1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Conexão EVO1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Login": {
+      "main": [
+        [
+          {
+            "node": "Consultar senha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar senha": {
+      "main": [
+        [
+          {
+            "node": "Validar senha e montar resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar senha e montar resposta": {
+      "main": [
+        [
+          {
+            "node": "Responder ao painel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Consultar Documentação": {
+      "main": [
+        [
+          {
+            "node": "Validar senha na DataTable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar senha na DataTable": {
+      "main": [
+        [
+          {
+            "node": "Verificar autorização",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verificar autorização": {
+      "main": [
+        [
+          {
+            "node": "Senha válida?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Senha válida?": {
+      "main": [
+        [
+          {
+            "node": "Buscar documentação da instância",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Montar erro de autenticação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar documentação da instância": {
+      "main": [
+        [
+          {
+            "node": "Formatar documentação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formatar documentação": {
+      "main": [
+        [
+          {
+            "node": "Responder documentação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar erro de autenticação": {
+      "main": [
+        [
+          {
+            "node": "Responder acesso negado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Salvar Documentação": {
+      "main": [
+        [
+          {
+            "node": "Validar senha na DataTable1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verificar autorização e instância": {
+      "main": [
+        [
+          {
+            "node": "Pode salvar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pode salvar?": {
+      "main": [
+        [
+          {
+            "node": "Criar ou atualizar documentação",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Montar erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar ou atualizar documentação": {
+      "main": [
+        [
+          {
+            "node": "Confirmar salvamento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirmar salvamento": {
+      "main": [
+        [
+          {
+            "node": "Responder salvamento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar erro": {
+      "main": [
+        [
+          {
+            "node": "Responder erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar senha na DataTable1": {
+      "main": [
+        [
+          {
+            "node": "Verificar autorização e instância",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Status da Instância": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inicializa a pagina": {
+      "main": [
+        [
+          {
+            "node": "Campos Dinâmicos1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atualiza qr code": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodeGroups": [
+    {
+      "id": "68b78a7f-8072-4fe7-9b40-27c50313fe30",
+      "name": "Página WEB",
+      "nodeIds": [
+        "446e6986-3e51-4092-96f7-75bafb0a0f35",
+        "55ad9f73-f5c9-4e95-800f-8f17b392ff53",
+        "ada0f09a-38cd-490f-8162-4b794d6462b6"
+      ]
+    },
+    {
+      "id": "ab51d3ec-3216-415c-88f0-33d04d51aaf9",
+      "name": "E-mail desconexão",
+      "nodeIds": [
+        "9f38fbf4-62e9-4675-8529-aeae3c1e01d8",
+        "a730b477-6685-48ab-a1ae-80ca5b2be82e"
+      ]
+    },
+    {
+      "id": "31c40700-c775-4ea7-a9ef-d731659b91a2",
+      "name": "Fluxo de conexão QRcode",
+      "nodeIds": [
+        "95e56cac-e49d-4b15-a5fe-af135e245225",
+        "b74569f7-02b0-40e5-9115-98957e5fe96a",
+        "cfec2e2d-a4d2-4bd5-b723-b717777f6fee",
+        "9dd2cfc5-4bd4-480a-8621-bc5523b92696",
+        "4a7c7e2e-be90-4cfe-980b-1061a48c9d3e",
+        "fa624d8a-b338-45c6-9e78-1d1f9d4c1490",
+        "89958022-ccc9-4c2f-a3ae-05bac89bd3da"
+      ]
+    },
+    {
+      "id": "5e2c789b-f9d3-4955-8b29-939545eafd24",
+      "name": "Login",
+      "nodeIds": [
+        "f460e190-0526-49ee-b54b-1ff725a8fcb1",
+        "a53dad41-2c0c-486d-8236-05fadc4b33b2",
+        "766bfa80-65c1-4f86-9f19-5072e1a29e24"
+      ]
+    },
+    {
+      "id": "71b56c2f-aed7-49e6-83b0-3ec6500db346",
+      "name": "Consulta dados",
+      "nodeIds": [
+        "f622f147-9449-4568-b57c-9c5eb13f588a",
+        "47be06b4-4d68-498e-938d-0f590afe4ad3",
+        "26b420aa-70bd-4445-afc6-af96a47967ca",
+        "a4eacad3-0f9a-449c-b07f-7094c8cf9b03",
+        "14643b06-801e-41f9-b919-1c12b170745c",
+        "3d9bc47c-7aae-43e3-b697-0296fb815e96",
+        "8e6741c0-d5e5-4e81-8e0b-bd6f8a40899f",
+        "bcae9449-0ab1-4df1-8957-fd9326434c79"
+      ]
+    },
+    {
+      "id": "439b80d5-186f-4e19-82c0-d9f2fbf3119c",
+      "name": "Salva daddos",
+      "nodeIds": [
+        "3f80314f-3d80-4951-990b-13976460fc11",
+        "cc4f6cb5-1d96-48d6-8fa5-80b234b6d6ba",
+        "4abc263f-95d1-4d0a-a7a4-4f419660f46c",
+        "45a4964f-1b09-4d86-b288-dde6f01ebafc",
+        "a9857342-3f43-4ef6-8889-c209731c6235",
+        "009b45c9-027b-4724-bbd4-a447abdbb2f8",
+        "1798e0f3-fba8-4e3c-91df-108211461835",
+        "26ca5f81-31d6-4664-97d1-6401b18e4ca2"
+      ]
+    }
+  ],
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": true,
+    "errorWorkflow": "Cw4BKEAZCX2tPyvL",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "pinData": {
+    "Webhook Salvar Documentação": [
+      {
+        "json": {
+          "headers": {
+            "host": "n8n.medicalspin.com.br",
+            "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+            "content-length": "147",
+            "accept": "*/*",
+            "accept-encoding": "gzip, deflate, br, zstd",
+            "accept-language": "pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7",
+            "content-type": "application/json",
+            "origin": "null",
+            "priority": "u=1, i",
+            "sec-ch-ua": "\"Google Chrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"",
+            "sec-ch-ua-mobile": "?0",
+            "sec-ch-ua-platform": "\"Linux\"",
+            "sec-fetch-dest": "empty",
+            "sec-fetch-mode": "cors",
+            "sec-fetch-site": "cross-site",
+            "x-forwarded-for": "45.233.99.7",
+            "x-forwarded-host": "n8n.medicalspin.com.br",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "7ed75ec2bbc0",
+            "x-real-ip": "45.233.99.7"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "Senha": "MS#Painel_2026!K9v@72",
+            "Instancia": "265cc869-39a4-4aea-be62-5060b7a77bd1",
+            "Workflows": "teste",
+            "finalidade": "teste",
+            "Observacoes": "teste"
+          },
+          "webhookUrl": "https://n8n.medicalspin.com.br/webhook/painel-documentacao-save",
+          "executionMode": "production"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Webhook Consultar Documentação": [
+      {
+        "json": {
+          "headers": {
+            "host": "n8n.medicalspin.com.br",
+            "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+            "content-length": "84",
+            "accept": "*/*",
+            "accept-encoding": "gzip, deflate, br, zstd",
+            "accept-language": "pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7",
+            "content-type": "application/json",
+            "origin": "null",
+            "priority": "u=1, i",
+            "sec-ch-ua": "\"Google Chrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"",
+            "sec-ch-ua-mobile": "?0",
+            "sec-ch-ua-platform": "\"Linux\"",
+            "sec-fetch-dest": "empty",
+            "sec-fetch-mode": "cors",
+            "sec-fetch-site": "cross-site",
+            "x-forwarded-for": "45.233.99.7",
+            "x-forwarded-host": "n8n.medicalspin.com.br",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "7ed75ec2bbc0",
+            "x-real-ip": "45.233.99.7"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "Senha": "MS#Painel_2026!K9v@72",
+            "Instancia": "265cc869-39a4-4aea-be62-5060b7a77bd1"
+          },
+          "webhookUrl": "https://n8n.medicalspin.com.br/webhook/painel-documentacao-get",
+          "executionMode": "production"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Webhook Login": [
+      {
+        "json": {
+          "headers": {
+            "host": "n8n.medicalspin.com.br",
+            "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+            "content-length": "33",
+            "accept": "*/*",
+            "accept-encoding": "gzip, deflate, br, zstd",
+            "accept-language": "pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7",
+            "content-type": "application/json",
+            "origin": "null",
+            "priority": "u=1, i",
+            "sec-ch-ua": "\"Google Chrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"",
+            "sec-ch-ua-mobile": "?0",
+            "sec-ch-ua-platform": "\"Linux\"",
+            "sec-fetch-dest": "empty",
+            "sec-fetch-mode": "cors",
+            "sec-fetch-site": "cross-site",
+            "x-forwarded-for": "45.233.99.7",
+            "x-forwarded-host": "n8n.medicalspin.com.br",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "7ed75ec2bbc0",
+            "x-real-ip": "45.233.99.7"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "Senha": "MS#Painel_2026!K9v@72"
+          },
+          "webhookUrl": "https://n8n.medicalspin.com.br/webhook/painel-login",
+          "executionMode": "production"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Webhook Status da Instância": [
+      {
+        "json": {
+          "headers": {
+            "host": "n8n.medicalspin.com.br",
+            "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+            "content-length": "338",
+            "accept": "*/*",
+            "accept-encoding": "gzip, deflate, br, zstd",
+            "accept-language": "pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7",
+            "content-type": "application/json",
+            "origin": "null",
+            "priority": "u=1, i",
+            "sec-ch-ua": "\"Google Chrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"",
+            "sec-ch-ua-mobile": "?0",
+            "sec-ch-ua-platform": "\"Linux\"",
+            "sec-fetch-dest": "empty",
+            "sec-fetch-mode": "cors",
+            "sec-fetch-site": "cross-site",
+            "x-forwarded-for": "45.233.99.7",
+            "x-forwarded-host": "n8n.medicalspin.com.br",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "7ed75ec2bbc0",
+            "x-real-ip": "45.233.99.7"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "evento": "instancia_desconectada",
+            "instanciaId": "47bb2263-b05a-45ea-8cfa-60b7f8e33868",
+            "instanciaNome": "Voxfree",
+            "dono": "557999801810@s.whatsapp.net",
+            "perfil": "Medical Spin - Equipamentos de Ressonância e Radiologia",
+            "integracao": "WHATSAPP-BAILEYS",
+            "statusAnterior": "open",
+            "statusAtual": "close",
+            "detectadoEm": "2026-12-17T14:12:18.360Z"
+          },
+          "webhookUrl": "https://n8n.medicalspin.com.br/webhook/status-instancia",
+          "executionMode": "production"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Inicializa a pagina": [
+      {
+        "json": {
+          "headers": {
+            "host": "n8n-www4kggggc4c8k8ow4w8g4g0.95.217.164.173.sslip.io",
+            "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+            "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+            "accept-encoding": "gzip, deflate, br, zstd",
+            "accept-language": "pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7",
+            "cache-control": "max-age=0",
+            "cookie": "rl_page_init_referrer=RudderEncrypt%3AU2FsdGVkX19uX1uGWMFKWfubleffq3tNPCb3%2FjK8lBo%3D; rl_page_init_referring_domain=RudderEncrypt%3AU2FsdGVkX19aeZh3VMnI3WLLlYTjAOzxtQ45%2By8Xdkc%3D; rl_anonymous_id=RudderEncrypt%3AU2FsdGVkX19CnYa%2BcF5QshrI2VH13Ka2%2Br37GgOkIdKSjckVE6IbjacFUqPyGcgzKEZ3%2Bc9Gww0FWOJgOVXDMg%3D%3D; rl_user_id=RudderEncrypt%3AU2FsdGVkX1%2BnU1jlQHI29XN%2FwCa%2FpOspsOCTyzjHTNDlrssUujAYDBtzGZSQQe6owq%2FTiTkpfyMTGjqxhIZfUBG8CU0p8ozhjaS9j19eCOoic0FuapADoGWSU3qOo6M3ju2pV4A5qMOoxzu2yzR0UqG5Z7JWoJLR%2FwLPcJMxxL8%3D; rl_trait=RudderEncrypt%3AU2FsdGVkX19JY9neZ1S20lBrj6J6h%2F6j5U%2BlHmlVlwFGlJSYz4S%2FBuf8lwTb%2Bz2jPhZ3btddWXPTnTw8mtReAgtMfX5nnuVaT0HdlFy87tybxAYXg1jgOJj0EBOkhZ3hWFY%2FfTcpegMMpElO6BfGI4oLRFhvNo%2FVSxqk%2FCnHyDA%3D; ph_phc_4URIAm1uYfJO7j8kWSe0J8lc8IqnstRLS7Jx8NcakHo_posthog=%7B%22distinct_id%22%3A%22a8ca9db8f365895dea8e9a74bf89e78eb5f5ec482599edebf62592a864d74708%23efab0b6d-d70d-4205-bdcf-84f23a513867%22%2C%22%24sesid%22%3A%5B1763464147553%2C%22019a9695-478d-772b-9cce-4335e1dbdf94%22%2C1763462956933%5D%2C%22%24epp%22%3Atrue%2C%22%24initial_person_info%22%3A%7B%22r%22%3A%22%24direct%22%2C%22u%22%3A%22http%3A%2F%2Fn8n-www4kggggc4c8k8ow4w8g4g0.95.217.164.173.sslip.io%2Fsetup%22%7D%7D; rl_session=RudderEncrypt%3AU2FsdGVkX19rnUZW0RRrWiBFXSAJwCC35sGFt8mC9Q16bEwCx0NjQWEUhs8KfkeblBWpqhsx0mNNMPd7f7V%2BqSw3ZPLb36jg31341yLOdmWkse2YCjIlRqalWuWFwTPrgGNyW5qwvBRDKCN%2FU%2FLjPA%3D%3D",
+            "if-none-match": "W/\"1009-nx9T/OdPco+uyKZIwg22QLSIcLw\"",
+            "priority": "u=0, i",
+            "sec-ch-ua": "\"Chromium\";v=\"142\", \"Google Chrome\";v=\"142\", \"Not_A Brand\";v=\"99\"",
+            "sec-ch-ua-mobile": "?0",
+            "sec-ch-ua-platform": "\"Linux\"",
+            "sec-fetch-dest": "document",
+            "sec-fetch-mode": "navigate",
+            "sec-fetch-site": "none",
+            "sec-fetch-user": "?1",
+            "upgrade-insecure-requests": "1",
+            "x-forwarded-for": "45.233.97.64",
+            "x-forwarded-host": "n8n-www4kggggc4c8k8ow4w8g4g0.95.217.164.173.sslip.io",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "21ebda4186cf",
+            "x-real-ip": "45.233.97.64"
+          },
+          "params": {},
+          "query": {},
+          "body": {},
+          "webhookUrl": "https://n8n-www4kggggc4c8k8ow4w8g4g0.95.217.164.173.sslip.io/webhook/medicalspin1",
+          "executionMode": "production"
+        }
+      }
+    ],
+    "Atualiza qr code": [
+      {
+        "json": {
+          "headers": {
+            "host": "n8n-www4kggggc4c8k8ow4w8g4g0.95.217.164.173.sslip.io",
+            "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+            "content-length": "913",
+            "accept": "*/*",
+            "accept-encoding": "gzip, deflate, br, zstd",
+            "accept-language": "pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7",
+            "content-type": "application/json",
+            "origin": "null",
+            "priority": "u=1, i",
+            "sec-ch-ua": "\"Chromium\";v=\"142\", \"Google Chrome\";v=\"142\", \"Not_A Brand\";v=\"99\"",
+            "sec-ch-ua-mobile": "?0",
+            "sec-ch-ua-platform": "\"Linux\"",
+            "sec-fetch-dest": "empty",
+            "sec-fetch-mode": "cors",
+            "sec-fetch-site": "cross-site",
+            "x-forwarded-for": "45.233.97.64",
+            "x-forwarded-host": "n8n-www4kggggc4c8k8ow4w8g4g0.95.217.164.173.sslip.io",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "21ebda4186cf",
+            "x-real-ip": "45.233.97.64"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "id": "bcc5247d-0d0a-4ce6-bf8b-65138c70c5d0",
+            "name": "OrigemVoxfree",
+            "connectionStatus": "connecting",
+            "ownerJid": null,
+            "profileName": null,
+            "profilePicUrl": null,
+            "integration": "WHATSAPP-BAILEYS",
+            "number": null,
+            "businessId": null,
+            "token": "D4B99BE1C4B4-488F-9154-B5D984F391EA",
+            "clientName": "evolution_v2",
+            "disconnectionReasonCode": null,
+            "disconnectionObject": null,
+            "disconnectionAt": null,
+            "createdAt": "2025-11-17T13:51:09.921Z",
+            "updatedAt": "2025-11-18T10:36:35.473Z",
+            "Chatwoot": null,
+            "Proxy": null,
+            "Rabbitmq": null,
+            "Nats": null,
+            "Sqs": null,
+            "Websocket": null,
+            "Setting": {
+              "id": "cmi37dbvp0bpxk84kuwvgalo0",
+              "rejectCall": false,
+              "msgCall": "",
+              "groupsIgnore": false,
+              "alwaysOnline": false,
+              "readMessages": false,
+              "readStatus": false,
+              "syncFullHistory": false,
+              "wavoipToken": "",
+              "createdAt": "2025-11-17T13:51:09.925Z",
+              "updatedAt": "2025-11-17T13:51:09.925Z",
+              "instanceId": "bcc5247d-0d0a-4ce6-bf8b-65138c70c5d0"
+            },
+            "_count": {
+              "Message": 0,
+              "Contact": 0,
+              "Chat": 0
+            }
+          },
+          "webhookUrl": "https://n8n-www4kggggc4c8k8ow4w8g4g0.95.217.164.173.sslip.io/webhook/atualizar-qr-code1",
+          "executionMode": "production"
+        }
+      }
+    ]
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": [
+    {
+      "id": "BiXlsIc9sGawCxiS",
+      "name": "EvolutionAPI",
+      "createdAt": "2025-11-17T14:00:11.395Z",
+      "updatedAt": "2025-11-17T14:00:11.395Z"
+    }
+  ],
+  "shared": [
+    {
+      "role": "workflow:owner",
+      "workflowId": "JQxnWZsYYRGoIjT2",
+      "projectId": "XZrA9Oiu8K5e6BgC",
+      "createdAt": "2025-11-17T14:00:18.205Z",
+      "updatedAt": "2025-11-17T14:00:18.205Z"
+    }
+  ],
+  "activeVersion": {
+    "versionId": "4ebb5496-58d3-413c-9142-8b0b7915f4eb",
+    "workflowId": "JQxnWZsYYRGoIjT2",
+    "nodes": [
+      {
+        "parameters": {
+          "html": "<!DOCTYPE html>\n<html lang=\"pt-BR\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n<title>Painel de Instâncias WhatsApp | Medical Spin</title>\n<style>\n*{box-sizing:border-box}\n:root{--blue:#2e7dff;--blue-dark:#1d5cd8;--bg:#f4f6fa;--text:#202938;--muted:#667085;--border:#e4e7ec;--green:#16813d;--red:#b42318}\nbody{font-family:Arial,sans-serif;background:var(--bg);color:var(--text);margin:0;padding:20px}\nbutton{border:0;padding:10px 14px;border-radius:7px;background:var(--blue);color:#fff;font-weight:bold;cursor:pointer}\nbutton:hover{background:var(--blue-dark)}button:disabled{opacity:.55;cursor:wait}\ninput,textarea{width:100%;padding:12px;border:1px solid #d0d5dd;border-radius:7px;font:14px Arial,sans-serif}\ntextarea{min-height:100px;resize:vertical}\nlabel{display:block;font-weight:bold;margin:16px 0 7px}\n.login{max-width:380px;margin:100px auto;padding:30px;background:#fff;border-radius:12px;box-shadow:0 3px 15px #0002;text-align:center}\n.login input{margin:15px 0}.login button{width:100%}#erro{color:var(--red)}\n#painel{display:none;max-width:1700px;margin:auto}\n.topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px}\n.card{background:#fff;padding:20px;border-radius:12px;box-shadow:0 3px 12px #0001;margin-bottom:20px}\n.summary{display:grid;grid-template-columns:repeat(4,minmax(140px,1fr));gap:12px;margin-bottom:20px}\n.metric{background:#fff;border-radius:10px;padding:16px;box-shadow:0 2px 8px #0000000d}\n.metric span{display:block;color:var(--muted);font-size:13px;margin-bottom:8px}.metric strong{font-size:24px}\n.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:15px 0}\n.toolbar input{max-width:360px}.table-container{overflow:auto;border:1px solid var(--border);border-radius:8px}\ntable{width:100%;border-collapse:collapse;background:#fff;min-width:1250px}\nth,td{padding:12px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}\nth{background:#edf3ff;color:#234a91;font-size:12px;text-transform:uppercase;letter-spacing:.03em;position:sticky;top:0}\ntr:hover td{background:#f8fbff}\ntd{font-size:13px;white-space:normal;max-width:220px;overflow-wrap:anywhere}\n.cell-main{font-weight:bold}.cell-sub{font-size:12px;color:var(--muted);margin-top:5px}\n.status{display:inline-block;padding:5px 9px;border-radius:20px;font-size:12px;font-weight:bold;white-space:nowrap}\n.status-open{background:#e7f6ec;color:#067647}.status-closed{background:#feeceb;color:#b42318}.status-unknown{background:#f2f4f7;color:#475467}\n.doc-text{white-space:pre-wrap;max-width:260px;line-height:1.45}.empty-doc{color:#98a2b3;font-style:italic}\n.avatar{width:38px;height:38px;border-radius:50%;object-fit:cover}\n.actions{display:flex;gap:6px;flex-wrap:wrap}.btn-document{background:#475467}.btn-connect{background:#1677c8}.btn-logout{background:#475467}.btn-save{background:var(--green)}.btn-refresh{background:#667085}\n#documentacao{display:none}.instance-info{padding:14px;background:#f1f5ff;border-radius:7px;margin-bottom:15px}\n.instance-info p{margin:6px 0}.actions-form{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}\n#mensagem{font-size:13px;margin-top:12px}.muted{color:var(--muted)}\n#qrcode-overlay{display:none;position:fixed;inset:0;z-index:9999;background:rgba(16,24,40,.62);backdrop-filter:blur(3px);align-items:center;justify-content:center;padding:18px}\n#qrcode-box{display:none;text-align:center;width:min(460px,100%);max-height:90vh;overflow:auto;margin:0;position:relative;box-shadow:0 18px 55px #0004}\n#qrImage{width:280px;max-width:100%;display:block;margin:18px auto}\n.btn-close-qr{position:absolute;top:10px;right:10px;background:#667085;padding:7px 11px;font-size:18px}\n#statusInstancias{font-size:13px;color:var(--muted)}.error-row{color:var(--red)}\n@media(max-width:800px){body{padding:10px}.summary{grid-template-columns:repeat(2,minmax(120px,1fr))}.card{padding:14px}.topbar h1{font-size:24px}}\n</style>\n</head>\n<body>\n<div class=\"login\" id=\"login\">\n  <h2>🔐 Painel de Instâncias</h2><p>Medical Spin</p>\n  <input type=\"password\" id=\"senha\" placeholder=\"Digite sua senha\" autocomplete=\"current-password\">\n  <button id=\"btnLogin\" onclick=\"entrar()\">Acessar painel</button><p id=\"erro\"></p>\n</div>\n\n<div id=\"painel\">\n  <div class=\"topbar\"><h1>📋 Painel de Instâncias</h1><button class=\"btn-logout\" onclick=\"sair()\">Sair</button></div>\n\n  <div class=\"summary\">\n    <div class=\"metric\"><span>Total de instâncias</span><strong id=\"totalInstancias\">—</strong></div>\n    <div class=\"metric\"><span>Conectadas</span><strong id=\"totalConectadas\">—</strong></div>\n    <div class=\"metric\"><span>Desconectadas</span><strong id=\"totalDesconectadas\">—</strong></div>\n    <div class=\"metric\"><span>Com documentação</span><strong id=\"totalDocumentadas\">—</strong></div>\n  </div>\n\n  <section class=\"card\">\n    <h2>Instâncias WhatsApp</h2>\n    <p class=\"muted\">As informações da documentação aparecem diretamente nesta tabela. Use “Documentar” para editar.</p>\n    <div class=\"toolbar\">\n      <input id=\"filtroInstancias\" type=\"search\" placeholder=\"Buscar por nome, ID, número ou finalidade...\" oninput=\"filtrarInstancias()\">\n      <button class=\"btn-refresh\" id=\"btnAtualizar\" onclick=\"carregarInstancias()\">↻ Atualizar dados</button>\n    </div>\n    <div class=\"table-container\">\n      <table>\n        <thead><tr>\n          <th>ID</th><th>Instância / Nome</th><th>Status</th><th>Dono / Número</th><th>Perfil</th><th>Foto</th><th>Integração</th>\n          <th>Finalidade</th><th>Automações n8n</th><th>Observações</th><th>Ações</th>\n        </tr></thead>\n        <tbody id=\"listaInstancias\"></tbody>\n      </table>\n    </div>\n    <p id=\"statusInstancias\">Faça login para carregar as instâncias.</p>\n  </section>\n\n  <section class=\"card\" id=\"documentacao\">\n    <h2>📝 Documentação da instância</h2>\n    <div class=\"instance-info\">\n      <p><strong>Nome:</strong> <span id=\"nomeInstancia\"></span></p>\n      <p><strong>ID:</strong> <span id=\"idInstancia\"></span></p>\n      <p><strong>Status:</strong> <span id=\"statusInstancia\"></span></p>\n    </div>\n    <label for=\"finalidade\">Finalidade</label><textarea id=\"finalidade\" placeholder=\"Descreva a finalidade desta instância...\"></textarea>\n    <label for=\"workflows\">Automações n8n vinculadas</label><textarea id=\"workflows\" placeholder=\"Informe os nomes dos workflows e suas respectivas funções. Uma automação por linha...\"></textarea>\n    <label for=\"observacoes\">Observações</label><textarea id=\"observacoes\" placeholder=\"Informações adicionais sobre esta instância...\"></textarea>\n    <div class=\"actions-form\">\n      <button class=\"btn-save\" id=\"btnSalvar\" onclick=\"salvarDocumentacao()\">💾 Salvar documentação</button>\n      <button class=\"btn-refresh\" onclick=\"consultarDocumentacao()\">↻ Recarregar</button>\n      <button class=\"btn-document\" onclick=\"fecharDocumentacao()\">Fechar</button>\n    </div>\n    <p id=\"mensagem\"></p>\n  </section>\n\n  <div id=\"qrcode-overlay\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"qrTitulo\">\n<section class=\"card\" id=\"qrcode-box\">\n<button class=\"btn-close-qr\" type=\"button\" aria-label=\"Fechar QR Code\" onclick=\"fecharQR()\">×</button>\n<h2 id=\"qrTitulo\">🔐 QR Code de conexão</h2><p>Escaneie o código utilizando o WhatsApp.</p>\n<img id=\"qrImage\" alt=\"QR Code de conexão\">\n<p class=\"muted\">Este cartão será fechado automaticamente quando a instância conectar.</p>\n</section></div>\n</div>\n\n<script>\nconst CONFIG = {\n  evolutionURL: \"https://evolutionapi.medicalspin.com.br/instance/fetchInstances\",\n  // Por segurança, evite manter a chave da Evolution exposta no código do navegador.\n  // Ideal: realizar esta chamada por um backend/proxy protegido.\n  evolutionKey: \"VbO79UdpuRJbP6ijBCLzxs9wVTxQsYb6\",\n  webhookQR: \"https://n8n.medicalspin.com.br/webhook/atualizar-qr-code1\",\n  webhookLogin: \"https://n8n.medicalspin.com.br/webhook/painel-login\",\n  webhookGet: \"https://n8n.medicalspin.com.br/webhook/painel-documentacao-get\",\n  webhookSave: \"https://n8n.medicalspin.com.br/webhook/painel-documentacao-save\",\n  webhookStatus: \"https://n8n.medicalspin.com.br/webhook/status-instancia\",\n  intervaloMonitoramento: 10000 // verifica o status a cada 10 segundos\n};\n\n// Estado do monitoramento de desconexões\nlet statusAnteriorInstancias = new Map();\nlet primeiraCargaStatus = true;\nlet monitoramentoTimer = null;\nlet carregamentoEmAndamento = false;\n\nlet senhaSessao = null;\nlet instanciaSelecionada = null;\nlet qrObjectURL = null;\nlet qrInstanciaId = null;\nlet instanciasCarregadas = [];\n\nasync function requisicaoN8N(url, dados) {\n  const response = await fetch(url, {\n    method: \"POST\",\n    headers: {\"Content-Type\":\"application/json\"},\n    body: JSON.stringify(dados)\n  });\n  if (!response.ok) throw new Error(\"Erro HTTP \" + response.status);\n  return response.json();\n}\n\nasync function entrar() {\n  const senha = document.getElementById(\"senha\").value;\n  const erro = document.getElementById(\"erro\");\n  const botao = document.getElementById(\"btnLogin\");\n  if (!senha) { erro.textContent = \"Informe a senha.\"; return; }\n  botao.disabled = true; erro.textContent = \"Validando acesso...\";\n  try {\n    const resultado = await requisicaoN8N(CONFIG.webhookLogin, {Senha:senha});\n    if (resultado.success !== true) throw new Error(\"Senha incorreta.\");\n    senhaSessao = senha;\n    document.getElementById(\"login\").style.display = \"none\";\n    document.getElementById(\"painel\").style.display = \"block\";\n    document.getElementById(\"senha\").value = \"\";\n    await carregarInstancias();\n    iniciarMonitoramentoStatus();\n  } catch(error) {\n    erro.textContent = error.message || \"Falha na autenticação.\";\n  } finally { botao.disabled = false; }\n}\n\nfunction sair() {\n  pararMonitoramentoStatus();\n  senhaSessao = null; instanciaSelecionada = null; instanciasCarregadas = [];\n  statusAnteriorInstancias = new Map();\n  primeiraCargaStatus = true;\n  document.getElementById(\"painel\").style.display = \"none\";\n  document.getElementById(\"login\").style.display = \"block\";\n  document.getElementById(\"documentacao\").style.display = \"none\";\n  fecharQR();\n  document.getElementById(\"senha\").value = \"\";\n  document.getElementById(\"erro\").textContent = \"\";\n  if (qrObjectURL) { URL.revokeObjectURL(qrObjectURL); qrObjectURL = null; }\n}\n\nfunction criarCelula(valor, classe=\"\") {\n  const td = document.createElement(\"td\");\n  if (classe) td.className = classe;\n  td.textContent = valor == null || valor === \"\" ? \"—\" : String(valor);\n  return td;\n}\nfunction criarCelulaTexto(valor) {\n  const td = document.createElement(\"td\");\n  const div = document.createElement(\"div\");\n  div.className = valor ? \"doc-text\" : \"doc-text empty-doc\";\n  div.textContent = valor || \"Não documentado\";\n  td.appendChild(div);\n  return td;\n}\nfunction statusBadge(status) {\n  const td = document.createElement(\"td\");\n  const badge = document.createElement(\"span\");\n  const s = String(status || \"desconhecido\").toLowerCase();\n  badge.className = \"status \" + (s === \"open\" ? \"status-open\" : (s === \"close\" || s === \"closed\" ? \"status-closed\" : \"status-unknown\"));\n  badge.textContent = s === \"open\" ? \"● Conectado\" : (s === \"close\" || s === \"closed\" ? \"● Desconectado\" : status || \"Desconhecido\");\n  td.appendChild(badge);\n  return td;\n}\nfunction valorDoc(doc, campo) {\n  if (!doc) return \"\";\n  // Compatibilidade com os nomes de campos usados nos webhooks atuais.\n  if (campo === \"Finalidade\") return doc.Finalidade || doc.finalidade || \"\";\n  if (campo === \"Workflows\") return doc.Workflows || doc.workflows || \"\";\n  if (campo === \"Observacoes\") return doc.Observacoes || doc.observacoes || \"\";\n  return \"\";\n}\n\nasync function buscarDocumentacao(inst) {\n  try {\n    const resultado = await requisicaoN8N(CONFIG.webhookGet, {\n      Senha: senhaSessao,\n      Instancia: String(inst.id)\n    });\n    const doc = resultado.data || null;\n    return {\n      doc,\n      erro: resultado.success === false ? (resultado.message || \"Falha ao consultar\") : \"\"\n    };\n  } catch(error) {\n    return {doc:null, erro:error.message || \"Falha na consulta\"};\n  }\n}\n\nasync function carregarInstancias() {\n  const tbody = document.getElementById(\"listaInstancias\");\n  const status = document.getElementById(\"statusInstancias\");\n  const btn = document.getElementById(\"btnAtualizar\");\n\n  if (carregamentoEmAndamento) return;\n  carregamentoEmAndamento = true;\n  tbody.innerHTML = \"\";\n  status.textContent = \"Carregando instâncias e suas documentações...\";\n  btn.disabled = true;\n\n  try {\n    const response = await fetch(CONFIG.evolutionURL, {headers:{apikey:CONFIG.evolutionKey}});\n    if (!response.ok) throw new Error(\"Erro na Evolution API (HTTP \" + response.status + \").\");\n    const instancias = await response.json();\n    if (!Array.isArray(instancias)) throw new Error(\"Resposta inválida da Evolution API.\");\n\n    // Primeira carga estabelece a referência; não envia alertas de estados já desconectados.\n    let falhasWebhook = 0;\n    if (!primeiraCargaStatus) {\n      const transicoes = instancias.filter(inst =>\n        statusAnteriorInstancias.get(String(inst.id)) === \"open\" &&\n        normalizarStatus(inst.connectionStatus) === \"disconnected\"\n      );\n      const resultados = await Promise.allSettled(\n        transicoes.map(inst => enviarWebhookStatusInstancia(\n          inst, \"open\", inst.connectionStatus\n        ))\n      );\n      falhasWebhook = resultados.filter(r => r.status === \"rejected\").length;\n    }\n\n    statusAnteriorInstancias = new Map(\n      instancias.map(inst => [String(inst.id), normalizarStatus(inst.connectionStatus)])\n    );\n    primeiraCargaStatus = false;\n\n    const enriquecidas = await Promise.all(instancias.map(async inst => {\n      const consulta = await buscarDocumentacao(inst);\n      return {...inst, _doc:consulta.doc, _docErro:consulta.erro};\n    }));\n    instanciasCarregadas = enriquecidas;\n    if (qrInstanciaId !== null) {\n      const instanciaQR = instanciasCarregadas.find(i => String(i.id) === String(qrInstanciaId));\n      if (instanciaQR && normalizarStatus(instanciaQR.connectionStatus) === \"open\") fecharQR();\n    }\n    renderizarTabela(instanciasCarregadas);\n    atualizarResumo(instanciasCarregadas);\n\n    const errosDocs = enriquecidas.filter(inst => inst._docErro).length;\n    status.textContent = `${instancias.length} instância(s) encontrada(s). Monitoramento ativo: a cada ${CONFIG.intervaloMonitoramento/1000}s.` +\n      (errosDocs ? ` Falha ao consultar documentação de ${errosDocs} instância(s).` : \"\") +\n      (falhasWebhook ? ` Falha no envio de ${falhasWebhook} webhook(s) de status.` : \"\");\n  } catch(error) {\n    status.textContent = \"Erro: \" + error.message;\n  } finally {\n    btn.disabled = false;\n    carregamentoEmAndamento = false;\n  }\n}\n\nfunction normalizarStatus(status) {\n  const s = String(status || \"\").toLowerCase().trim();\n  if (s === \"open\") return \"open\";\n  if (s === \"close\" || s === \"closed\" || s === \"disconnected\") return \"disconnected\";\n  return s || \"unknown\";\n}\n\nasync function enviarWebhookStatusInstancia(instancia, statusAnterior, statusAtual) {\n  const payload = {\n    evento: \"instancia_desconectada\",\n    instanciaId: String(instancia.id || \"\"),\n    instanciaNome: instancia.name || \"\",\n    dono: instancia.ownerJid || \"\",\n    perfil: instancia.profileName || \"\",\n    integracao: instancia.integration || \"\",\n    statusAnterior,\n    statusAtual: statusAtual || \"\",\n    detectadoEm: new Date().toISOString()\n  };\n\n  const response = await fetch(CONFIG.webhookStatus, {\n    method: \"POST\",\n    headers: {\"Content-Type\":\"application/json\"},\n    body: JSON.stringify(payload)\n  });\n  if (!response.ok) throw new Error(\"Falha no webhook de status (HTTP \" + response.status + \")\");\n  return true;\n}\n\nfunction iniciarMonitoramentoStatus() {\n  pararMonitoramentoStatus();\n  monitoramentoTimer = setInterval(() => {\n    if (senhaSessao && document.getElementById(\"painel\").style.display !== \"none\") {\n      carregarInstancias();\n    }\n  }, CONFIG.intervaloMonitoramento);\n}\n\nfunction pararMonitoramentoStatus() {\n  if (monitoramentoTimer) {\n    clearInterval(monitoramentoTimer);\n    monitoramentoTimer = null;\n  }\n}\n\nfunction renderizarTabela(instancias) {\n  const tbody = document.getElementById(\"listaInstancias\");\n  tbody.innerHTML = \"\";\n  if (!instancias.length) {\n    const tr = document.createElement(\"tr\");\n    const td = criarCelula(\"Nenhuma instância encontrada.\");\n    td.colSpan = 11; tr.appendChild(td); tbody.appendChild(tr); return;\n  }\n  instancias.forEach(inst => {\n    const tr = document.createElement(\"tr\");\n    tr.appendChild(criarCelula(inst.id));\n    const nome = document.createElement(\"td\");\n    const main = document.createElement(\"div\"); main.className=\"cell-main\"; main.textContent=inst.name || \"Sem nome\";\n    const sub = document.createElement(\"div\"); sub.className=\"cell-sub\"; sub.textContent=inst.profileName || \"\";\n    nome.append(main,sub); tr.appendChild(nome);\n    tr.appendChild(statusBadge(inst.connectionStatus));\n    tr.appendChild(criarCelula(inst.ownerJid));\n    tr.appendChild(criarCelula(inst.profileName));\n    const foto = document.createElement(\"td\");\n    if (inst.profilePicUrl) {\n      const img = document.createElement(\"img\"); img.src=inst.profilePicUrl; img.className=\"avatar\"; img.alt=\"Foto do perfil\";\n      foto.appendChild(img);\n    } else foto.textContent=\"Sem foto\";\n    tr.appendChild(foto);\n    tr.appendChild(criarCelula(inst.integration));\n    tr.appendChild(criarCelulaTexto(valorDoc(inst._doc,\"Finalidade\")));\n    tr.appendChild(criarCelulaTexto(valorDoc(inst._doc,\"Workflows\")));\n    const obs = valorDoc(inst._doc,\"Observacoes\");\n    const obsTd = criarCelulaTexto(obs);\n    if (inst._docErro) {\n      const note = document.createElement(\"div\"); note.className=\"cell-sub error-row\";\n      note.textContent=\"Erro na consulta: \" + inst._docErro;\n      obsTd.appendChild(note);\n    }\n    tr.appendChild(obsTd);\n\n    const acoes = document.createElement(\"td\");\n    const wrap = document.createElement(\"div\"); wrap.className=\"actions\";\n    const btnDoc = document.createElement(\"button\"); btnDoc.textContent=\"Documentar\"; btnDoc.className=\"btn-document\";\n    btnDoc.onclick=()=>selecionarInstancia(inst);\n    const btnQR = document.createElement(\"button\"); btnQR.textContent=\"Conectar\"; btnQR.className=\"btn-connect\";\n    btnQR.onclick=()=>conectarInstancia(inst);\n    wrap.append(btnDoc,btnQR); acoes.appendChild(wrap); tr.appendChild(acoes);\n    tbody.appendChild(tr);\n  });\n}\nfunction atualizarResumo(instancias) {\n  const total=instancias.length;\n  const conectadas=instancias.filter(i=>String(i.connectionStatus).toLowerCase()===\"open\").length;\n  const documentadas=instancias.filter(i=>i._doc && (\n    valorDoc(i._doc,\"Finalidade\") || valorDoc(i._doc,\"Workflows\") || valorDoc(i._doc,\"Observacoes\")\n  )).length;\n  document.getElementById(\"totalInstancias\").textContent=total;\n  document.getElementById(\"totalConectadas\").textContent=conectadas;\n  document.getElementById(\"totalDesconectadas\").textContent=total-conectadas;\n  document.getElementById(\"totalDocumentadas\").textContent=documentadas;\n}\nfunction filtrarInstancias() {\n  const termo=document.getElementById(\"filtroInstancias\").value.trim().toLowerCase();\n  const filtradas=instanciasCarregadas.filter(inst=>{\n    const texto=[\n      inst.id,inst.name,inst.connectionStatus,inst.ownerJid,inst.profileName,inst.integration,\n      valorDoc(inst._doc,\"Finalidade\"),valorDoc(inst._doc,\"Workflows\"),valorDoc(inst._doc,\"Observacoes\")\n    ].join(\" \").toLowerCase();\n    return texto.includes(termo);\n  });\n  renderizarTabela(filtradas);\n}\n\nasync function selecionarInstancia(inst) {\n  instanciaSelecionada=inst;\n  document.getElementById(\"nomeInstancia\").textContent=inst.name || \"—\";\n  document.getElementById(\"idInstancia\").textContent=inst.id || \"—\";\n  document.getElementById(\"statusInstancia\").textContent=inst.connectionStatus || \"—\";\n  document.getElementById(\"documentacao\").style.display=\"block\";\n  document.getElementById(\"finalidade\").value=valorDoc(inst._doc,\"Finalidade\");\n  document.getElementById(\"workflows\").value=valorDoc(inst._doc,\"Workflows\");\n  document.getElementById(\"observacoes\").value=valorDoc(inst._doc,\"Observacoes\");\n  document.getElementById(\"mensagem\").textContent=\"\";\n  document.getElementById(\"documentacao\").scrollIntoView({behavior:\"smooth\"});\n}\nfunction fecharDocumentacao() {\n  document.getElementById(\"documentacao\").style.display=\"none\";\n  instanciaSelecionada=null;\n}\n\nasync function consultarDocumentacao() {\n  if (!instanciaSelecionada) return;\n  const mensagem=document.getElementById(\"mensagem\");\n  mensagem.textContent=\"Consultando documentação...\";\n  try {\n    const resultado=await requisicaoN8N(CONFIG.webhookGet,{\n      Senha:senhaSessao, Instancia:String(instanciaSelecionada.id)\n    });\n    const doc=resultado.data || {};\n    document.getElementById(\"finalidade\").value=valorDoc(doc,\"Finalidade\");\n    document.getElementById(\"workflows\").value=valorDoc(doc,\"Workflows\");\n    document.getElementById(\"observacoes\").value=valorDoc(doc,\"Observacoes\");\n    mensagem.textContent=resultado.data ? \"Documentação carregada.\" : \"Esta instância ainda não possui documentação.\";\n  } catch(error) { mensagem.textContent=\"Erro ao consultar documentação: \"+error.message; }\n}\n\nasync function salvarDocumentacao() {\n  if (!instanciaSelecionada || !senhaSessao) return;\n  const botao=document.getElementById(\"btnSalvar\");\n  const mensagem=document.getElementById(\"mensagem\");\n  botao.disabled=true; mensagem.textContent=\"Salvando documentação...\";\n  const dados={\n    Senha:senhaSessao,\n    Instancia:String(instanciaSelecionada.id),\n    Workflows:document.getElementById(\"workflows\").value.trim(),\n    Finalidade:document.getElementById(\"finalidade\").value.trim(),\n    Observacoes:document.getElementById(\"observacoes\").value.trim()\n  };\n  try {\n    const resultado=await requisicaoN8N(CONFIG.webhookSave,dados);\n    if (resultado.success !== true) throw new Error(resultado.message || \"Não foi possível salvar.\");\n    mensagem.textContent=\"✓ Documentação salva com sucesso!\";\n    // Atualiza a linha da instância com os dados recém-salvos.\n    instanciaSelecionada._doc={\n      Finalidade:dados.Finalidade, Workflows:dados.Workflows, Observacoes:dados.Observacoes\n    };\n    const idx=instanciasCarregadas.findIndex(i=>String(i.id)===String(instanciaSelecionada.id));\n    if(idx>=0) instanciasCarregadas[idx]._doc=instanciaSelecionada._doc;\n    renderizarTabela(instanciasCarregadas);\n    atualizarResumo(instanciasCarregadas);\n  } catch(error) { mensagem.textContent=\"Erro ao salvar: \"+error.message; }\n  finally { botao.disabled=false; }\n}\n\nfunction fecharQR() {\n  const overlay=document.getElementById(\"qrcode-overlay\");\n  const box=document.getElementById(\"qrcode-box\");\n  if (overlay) overlay.style.display=\"none\";\n  if (box) box.style.display=\"none\";\n  qrInstanciaId=null;\n  const img=document.getElementById(\"qrImage\");\n  if (img) img.removeAttribute(\"src\");\n  if (qrObjectURL) { URL.revokeObjectURL(qrObjectURL); qrObjectURL=null; }\n}\n\nasync function conectarInstancia(instancia) {\n  const overlay=document.getElementById(\"qrcode-overlay\");\n  const box=document.getElementById(\"qrcode-box\");\n  const img=document.getElementById(\"qrImage\");\n  qrInstanciaId=String(instancia.id);\n  overlay.style.display=\"flex\"; box.style.display=\"block\"; img.removeAttribute(\"src\");\n  try {\n    const response=await fetch(CONFIG.webhookQR,{\n      method:\"POST\",headers:{\"Content-Type\":\"application/json\"},body:JSON.stringify(instancia)\n    });\n    if(!response.ok) throw new Error(\"Erro ao solicitar QR Code.\");\n    const blob=await response.blob();\n    if(!blob.type.startsWith(\"image/\")) throw new Error(\"O webhook não retornou uma imagem.\");\n    if(qrObjectURL) URL.revokeObjectURL(qrObjectURL);\n    qrObjectURL=URL.createObjectURL(blob); img.src=qrObjectURL;\n  } catch(error) { fecharQR(); alert(error.message); }\n}\n\ndocument.getElementById(\"senha\").addEventListener(\"keydown\",event=>{if(event.key===\"Enter\") entrar();});\n</script>\n</body>\n</html>"
+        },
+        "type": "n8n-nodes-base.html",
+        "typeVersion": 1.2,
+        "position": [
+          432,
+          480
+        ],
+        "id": "446e6986-3e51-4092-96f7-75bafb0a0f35",
+        "name": "somente buscar a instancia já criada1"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "6bf738f9-c439-46fc-911f-96d521ce7ea8",
+                "name": "endpoint",
+                "value": "https://n8n.medicalspin.com.br/webhook/atualizar-qr-code",
+                "type": "string"
+              }
+            ]
+          },
+          "includeOtherFields": true,
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          208,
+          480
+        ],
+        "id": "55ad9f73-f5c9-4e95-800f-8f17b392ff53",
+        "name": "Campos Dinâmicos1"
+      },
+      {
+        "parameters": {
+          "respondWith": "text",
+          "responseBody": "={{ $json.html }}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.1,
+        "position": [
+          656,
+          480
+        ],
+        "id": "ada0f09a-38cd-490f-8162-4b794d6462b6",
+        "name": "Gera Html Dinâmico1"
+      },
+      {
+        "parameters": {
+          "operation": "instance-connect",
+          "instanceName": "={{ $json.body.name }}"
+        },
+        "type": "n8n-nodes-evolution-api.evolutionApi",
+        "typeVersion": 1,
+        "position": [
+          448,
+          640
+        ],
+        "id": "95e56cac-e49d-4b15-a5fe-af135e245225",
+        "name": "Conexão EVO1",
+        "credentials": {
+          "evolutionApi": {
+            "id": "79qcaif6AQLNsa1x",
+            "name": "Evolution account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "7997d699-2380-48aa-8dc3-b1eac974e16e",
+                "name": "base64",
+                "value": "={{ $json.data.base64.split(',').last() }}",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          912,
+          624
+        ],
+        "id": "b74569f7-02b0-40e5-9115-98957e5fe96a",
+        "name": "Limpa o código base"
+      },
+      {
+        "parameters": {
+          "operation": "toBinary",
+          "sourceProperty": "base64",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.convertToFile",
+        "typeVersion": 1.1,
+        "position": [
+          1120,
+          624
+        ],
+        "id": "cfec2e2d-a4d2-4bd5-b723-b717777f6fee",
+        "name": "Converte para base"
+      },
+      {
+        "parameters": {
+          "respondWith": "noData",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.1,
+        "position": [
+          912,
+          800
+        ],
+        "id": "9dd2cfc5-4bd4-480a-8621-bc5523b92696",
+        "name": "gera mensagem de conectado!1",
+        "alwaysOutputData": false
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "04bcabd0-34f6-4e7d-8329-0852b8593d8e",
+                "leftValue": "={{ $json.data.instance.state }}",
+                "rightValue": "open",
+                "operator": {
+                  "type": "string",
+                  "operation": "notEquals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          672,
+          640
+        ],
+        "id": "4a7c7e2e-be90-4cfe-980b-1061a48c9d3e",
+        "name": "validação se está conectado1"
+      },
+      {
+        "parameters": {
+          "respondWith": "binary",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.1,
+        "position": [
+          1344,
+          624
+        ],
+        "id": "fa624d8a-b338-45c6-9e78-1d1f9d4c1490",
+        "name": "gerar dinamicamente qrcode1",
+        "alwaysOutputData": false
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "d7dfb0ca-c012-4726-a1f4-2f9d57fe81f7",
+                "name": "body.name",
+                "value": "={{ $json.body.name }}",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          208,
+          640
+        ],
+        "id": "89958022-ccc9-4c2f-a3ae-05bac89bd3da",
+        "name": "Edit Fields"
+      },
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "painel-login",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "id": "a9736d9a-322b-47eb-818d-4e3d5b521731",
+        "name": "Webhook Login",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "position": [
+          624,
+          352
+        ],
+        "webhookId": "685e7c18-46b3-485c-a983-ec96fe55bce3"
+      },
+      {
+        "parameters": {
+          "operation": "get",
+          "dataTableId": {
+            "__rl": true,
+            "value": "sQ1oMVpPs5njJsRz",
+            "mode": "list",
+            "cachedResultName": "Painel de Instancias WPP Key",
+            "cachedResultUrl": "/projects/XZrA9Oiu8K5e6BgC/datatables/sQ1oMVpPs5njJsRz"
+          },
+          "matchType": "allConditions",
+          "filters": {
+            "conditions": [
+              {
+                "keyName": "Senha",
+                "keyValue": "={{ $('Webhook Login').first().json.body.Senha }}"
+              }
+            ]
+          },
+          "limit": 1
+        },
+        "id": "f460e190-0526-49ee-b54b-1ff725a8fcb1",
+        "name": "Consultar senha",
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1.1,
+        "position": [
+          848,
+          480
+        ],
+        "alwaysOutputData": true
+      },
+      {
+        "parameters": {
+          "jsCode": "const body = $('Webhook Login').first().json.body ?? {};\nconst rows = $input.all()\n  .map(item => item.json ?? {})\n  .filter(row => Object.keys(row).length > 0);\n\nconst senhaRecebida = String(body.Senha ?? '').trim();\nconst senhaExiste = senhaRecebida.length > 0 &&\n  rows.some(row => String(row.Senha ?? '').trim() === senhaRecebida);\n\nreturn [{\n  json: {\n    success: senhaExiste,\n    message: senhaExiste ? 'Acesso autorizado' : 'Senha inválida'\n  }\n}];"
+        },
+        "id": "a53dad41-2c0c-486d-8236-05fadc4b33b2",
+        "name": "Validar senha e montar resposta",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1104,
+          480
+        ]
+      },
+      {
+        "parameters": {
+          "options": {
+            "responseCode": 200
+          }
+        },
+        "id": "766bfa80-65c1-4f86-9f19-5072e1a29e24",
+        "name": "Responder ao painel",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.1,
+        "position": [
+          1376,
+          480
+        ]
+      },
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "painel-documentacao-get",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "id": "afa3c908-18b2-40fd-acbe-018a0489be71",
+        "name": "Webhook Consultar Documentação",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "position": [
+          624,
+          496
+        ],
+        "webhookId": "67909b4f-d5b6-405a-8698-1ec1666246a4"
+      },
+      {
+        "parameters": {
+          "operation": "get",
+          "dataTableId": {
+            "__rl": true,
+            "value": "sQ1oMVpPs5njJsRz",
+            "mode": "list",
+            "cachedResultName": "Painel de Instancias WPP Key",
+            "cachedResultUrl": "/projects/XZrA9Oiu8K5e6BgC/datatables/sQ1oMVpPs5njJsRz"
+          },
+          "matchType": "allConditions",
+          "filters": {
+            "conditions": [
+              {
+                "keyName": "Senha",
+                "keyValue": "={{ $('Webhook Consultar Documentação').first().json.body.Senha }}"
+              }
+            ]
+          },
+          "limit": 1
+        },
+        "id": "f622f147-9449-4568-b57c-9c5eb13f588a",
+        "name": "Validar senha na DataTable",
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1.1,
+        "position": [
+          848,
+          752
+        ],
+        "alwaysOutputData": true
+      },
+      {
+        "parameters": {
+          "jsCode": "const body = $('Webhook Consultar Documentação').first().json.body ?? {};\nconst rows = $input.all()\n  .map(item => item.json ?? {})\n  .filter(row => Object.keys(row).length > 0);\nconst senha = String(body.Senha ?? '').trim();\nconst authorized = senha.length > 0 &&\n  rows.some(row => String(row.Senha ?? '').trim() === senha);\nreturn [{\n  json: {\n    authorized,\n    message: authorized ? 'Acesso autorizado' : 'Senha inválida',\n    Instancia: String(body.Instancia ?? '').trim()\n  }\n}];"
+        },
+        "id": "47be06b4-4d68-498e-938d-0f590afe4ad3",
+        "name": "Verificar autorização",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1088,
+          752
+        ]
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "58c595ff-33e3-49f8-aea4-ea9222feebad",
+                "leftValue": "={{ $json.authorized }}",
+                "rightValue": true,
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "id": "26b420aa-70bd-4445-afc6-af96a47967ca",
+        "name": "Senha válida?",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          1312,
+          752
+        ]
+      },
+      {
+        "parameters": {
+          "operation": "get",
+          "dataTableId": {
+            "__rl": true,
+            "value": "dGThtJjzMfOrqnRD",
+            "mode": "list",
+            "cachedResultName": "Painel de Instancias WPP Workflows",
+            "cachedResultUrl": "/projects/XZrA9Oiu8K5e6BgC/datatables/dGThtJjzMfOrqnRD"
+          },
+          "matchType": "allConditions",
+          "filters": {
+            "conditions": [
+              {
+                "keyName": "Instancia",
+                "keyValue": "={{ $('Webhook Consultar Documentação').first().json.body.Instancia }}"
+              }
+            ]
+          },
+          "limit": 1
+        },
+        "id": "a4eacad3-0f9a-449c-b07f-7094c8cf9b03",
+        "name": "Buscar documentação da instância",
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1.1,
+        "position": [
+          1552,
+          624
+        ],
+        "alwaysOutputData": true
+      },
+      {
+        "parameters": {
+          "jsCode": "const row = $input.all()\n  .map(item => item.json ?? {})\n  .find(item => item.Instancia !== undefined);\n\nif (!row) {\n  return [{ json: { success: true, data: null } }];\n}\n\nreturn [{\n  json: {\n    success: true,\n    data: {\n      Instancia: String(row.Instancia ?? ''),\n      Workflows: String(row.Workflows ?? ''),\n      Finalidade: String(row.Finalidade ?? ''),\n      Observacoes: String(row.Observacoes ?? '')\n    }\n  }\n}];"
+        },
+        "id": "14643b06-801e-41f9-b919-1c12b170745c",
+        "name": "Formatar documentação",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1792,
+          624
+        ]
+      },
+      {
+        "parameters": {
+          "options": {
+            "responseCode": 200
+          }
+        },
+        "id": "3d9bc47c-7aae-43e3-b697-0296fb815e96",
+        "name": "Responder documentação",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.1,
+        "position": [
+          2032,
+          624
+        ]
+      },
+      {
+        "parameters": {
+          "jsCode": "return [{ json: { success: false, message: 'Senha inválida' } }];"
+        },
+        "id": "8e6741c0-d5e5-4e81-8e0b-bd6f8a40899f",
+        "name": "Montar erro de autenticação",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1552,
+          880
+        ]
+      },
+      {
+        "parameters": {
+          "options": {
+            "responseCode": 200
+          }
+        },
+        "id": "bcae9449-0ab1-4df1-8957-fd9326434c79",
+        "name": "Responder acesso negado",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.1,
+        "position": [
+          1792,
+          880
+        ]
+      },
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "painel-documentacao-save",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "id": "d5d01cb9-2270-4539-b913-76e3327579bc",
+        "name": "Webhook Salvar Documentação",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "position": [
+          624,
+          640
+        ],
+        "webhookId": "abbed413-dea1-4f73-9137-ef1cc6664dac"
+      },
+      {
+        "parameters": {
+          "jsCode": "const body = $('Webhook Salvar Documentação').first().json.body ?? {};\nconst rows = $input.all()\n  .map(item => item.json ?? {})\n  .filter(row => Object.keys(row).length > 0);\nconst senha = String(body.Senha ?? '').trim();\nconst authorized = senha.length > 0 &&\n  rows.some(row => String(row.Senha ?? '').trim() === senha);\nconst instancia = String(body.Instancia ?? '').trim();\n\nreturn [{\n  json: {\n    authorized: authorized && instancia.length > 0,\n    message: !authorized ? 'Senha inválida' :\n      (!instancia ? 'Instância não informada' : 'Acesso autorizado')\n  }\n}];"
+        },
+        "id": "3f80314f-3d80-4951-990b-13976460fc11",
+        "name": "Verificar autorização e instância",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1088,
+          896
+        ]
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "be625e1d-8878-47da-aa61-d2cd41b9adc0",
+                "leftValue": "={{ $json.authorized }}",
+                "rightValue": true,
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "id": "cc4f6cb5-1d96-48d6-8fa5-80b234b6d6ba",
+        "name": "Pode salvar?",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          1312,
+          896
+        ]
+      },
+      {
+        "parameters": {
+          "operation": "upsert",
+          "dataTableId": {
+            "__rl": true,
+            "value": "dGThtJjzMfOrqnRD",
+            "mode": "list",
+            "cachedResultName": "Painel de Instancias WPP Workflows",
+            "cachedResultUrl": "/projects/XZrA9Oiu8K5e6BgC/datatables/dGThtJjzMfOrqnRD"
+          },
+          "matchType": "allConditions",
+          "filters": {
+            "conditions": [
+              {
+                "keyName": "Instancia",
+                "keyValue": "={{ String($('Webhook Salvar Documentação').first().json.body.Instancia ?? '').trim() }}"
+              }
+            ]
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "Instancia": "={{ String($('Webhook Salvar Documentação').first().json.body.Instancia ?? '').trim() }}",
+              "Workflows": "={{ String($('Webhook Salvar Documentação').first().json.body.Workflows ?? '') }}",
+              "Observacoes": "={{ String($('Webhook Salvar Documentação').first().json.body.Observacoes ?? '') }}",
+              "Finalidade": "={{ String($('Webhook Salvar Documentação').first().json.body.finalidade ?? '') }}"
+            },
+            "matchingColumns": [
+              "Instancia"
+            ],
+            "schema": [
+              {
+                "id": "Instancia",
+                "displayName": "Instancia",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "readOnly": false,
+                "removed": false
+              },
+              {
+                "id": "Workflows",
+                "displayName": "Workflows",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "readOnly": false,
+                "removed": false
+              },
+              {
+                "id": "Finalidade",
+                "displayName": "Finalidade",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "readOnly": false,
+                "removed": false
+              },
+              {
+                "id": "Observacoes",
+                "displayName": "Observacoes",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "readOnly": false,
+                "removed": false
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": true
+          },
+          "options": {}
+        },
+        "id": "4abc263f-95d1-4d0a-a7a4-4f419660f46c",
+        "name": "Criar ou atualizar documentação",
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1.1,
+        "position": [
+          1552,
+          768
+        ]
+      },
+      {
+        "parameters": {
+          "jsCode": "return [{\n  json: {\n    success: true,\n    message: 'Documentação salva com sucesso'\n  }\n}];"
+        },
+        "id": "45a4964f-1b09-4d86-b288-dde6f01ebafc",
+        "name": "Confirmar salvamento",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1792,
+          768
+        ]
+      },
+      {
+        "parameters": {
+          "options": {
+            "responseCode": 200
+          }
+        },
+        "id": "a9857342-3f43-4ef6-8889-c209731c6235",
+        "name": "Responder salvamento",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.1,
+        "position": [
+          2032,
+          768
+        ]
+      },
+      {
+        "parameters": {
+          "jsCode": "const msg = $input.first().json.message || 'Não autorizado'; return [{ json: { success: false, message: msg } }];"
+        },
+        "id": "009b45c9-027b-4724-bbd4-a447abdbb2f8",
+        "name": "Montar erro",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1552,
+          1024
+        ]
+      },
+      {
+        "parameters": {
+          "options": {
+            "responseCode": 200
+          }
+        },
+        "id": "1798e0f3-fba8-4e3c-91df-108211461835",
+        "name": "Responder erro",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.1,
+        "position": [
+          1792,
+          1024
+        ]
+      },
+      {
+        "parameters": {
+          "operation": "get",
+          "dataTableId": {
+            "__rl": true,
+            "value": "sQ1oMVpPs5njJsRz",
+            "mode": "list",
+            "cachedResultName": "Painel de Instancias WPP Key",
+            "cachedResultUrl": "/projects/XZrA9Oiu8K5e6BgC/datatables/sQ1oMVpPs5njJsRz"
+          },
+          "matchType": "allConditions",
+          "filters": {
+            "conditions": [
+              {
+                "keyName": "Senha",
+                "keyValue": "={{ $('Webhook Salvar Documentação').first().json.body.Senha }}"
+              }
+            ]
+          },
+          "limit": 1
+        },
+        "id": "26ca5f81-31d6-4664-97d1-6401b18e4ca2",
+        "name": "Validar senha na DataTable1",
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1.1,
+        "position": [
+          848,
+          896
+        ],
+        "alwaysOutputData": true
+      },
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "status-instancia",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.2,
+        "position": [
+          -16,
+          640
+        ],
+        "id": "2caf297b-7ee0-4348-8427-68a634281ceb",
+        "name": "Webhook Status da Instância",
+        "webhookId": "d2ab1fc2-d223-47c7-b8ba-69256f3da8c8"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "ddf7d7fc-af21-4967-832e-43758bfcad39",
+                "name": "instanciaNome",
+                "value": "={{ $json.body.instanciaNome }}",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.5,
+        "position": [
+          208,
+          768
+        ],
+        "id": "9f38fbf4-62e9-4675-8529-aeae3c1e01d8",
+        "name": "Edit Fields1"
+      },
+      {
+        "parameters": {
+          "sendTo": "desenvmedicalspin@gmail.com, contato@medicalspin.com.br",
+          "subject": "INSTÂNCIA DESCONECTADA",
+          "message": "=A instância {{ $json.instanciaNome }} foi desconectada. Automações que dependem dela falharão na próxima execução se a instância não for reconectada novamente.",
+          "options": {
+            "appendAttribution": false
+          }
+        },
+        "type": "n8n-nodes-base.gmail",
+        "typeVersion": 2.2,
+        "position": [
+          432,
+          768
+        ],
+        "id": "a730b477-6685-48ab-a1ae-80ca5b2be82e",
+        "name": "Send a message",
+        "webhookId": "9f98fa47-68e0-4f5f-89bc-895ce8606869",
+        "credentials": {
+          "gmailOAuth2": {
+            "id": "KvJgpEKJ3c13wnGv",
+            "name": "Gmail account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "path": "medicalspin1",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "position": [
+          -16,
+          352
+        ],
+        "id": "ea90ea49-3779-4c71-b11e-63ccf492668b",
+        "name": "Inicializa a pagina",
+        "webhookId": "cce5e6b5-f99a-48a3-8b18-cf524f03c4ce"
+      },
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "atualizar-qr-code1",
+          "responseMode": "responseNode",
+          "options": {
+            "allowedOrigins": "*"
+          }
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "position": [
+          -16,
+          496
+        ],
+        "id": "8d7e286a-b66e-4c4b-8637-98fe3844a285",
+        "name": "Atualiza qr code",
+        "webhookId": "f3988766-f52b-4be0-b0bd-254e485671a3"
+      }
+    ],
+    "connections": {
+      "somente buscar a instancia já criada1": {
+        "main": [
+          [
+            {
+              "node": "Gera Html Dinâmico1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Campos Dinâmicos1": {
+        "main": [
+          [
+            {
+              "node": "somente buscar a instancia já criada1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Limpa o código base": {
+        "main": [
+          [
+            {
+              "node": "Converte para base",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Converte para base": {
+        "main": [
+          [
+            {
+              "node": "gerar dinamicamente qrcode1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "validação se está conectado1": {
+        "main": [
+          [
+            {
+              "node": "Limpa o código base",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "gera mensagem de conectado!1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Conexão EVO1": {
+        "main": [
+          [
+            {
+              "node": "validação se está conectado1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Edit Fields": {
+        "main": [
+          [
+            {
+              "node": "Conexão EVO1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Webhook Login": {
+        "main": [
+          [
+            {
+              "node": "Consultar senha",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Consultar senha": {
+        "main": [
+          [
+            {
+              "node": "Validar senha e montar resposta",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Validar senha e montar resposta": {
+        "main": [
+          [
+            {
+              "node": "Responder ao painel",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Webhook Consultar Documentação": {
+        "main": [
+          [
+            {
+              "node": "Validar senha na DataTable",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Validar senha na DataTable": {
+        "main": [
+          [
+            {
+              "node": "Verificar autorização",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Verificar autorização": {
+        "main": [
+          [
+            {
+              "node": "Senha válida?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Senha válida?": {
+        "main": [
+          [
+            {
+              "node": "Buscar documentação da instância",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Montar erro de autenticação",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Buscar documentação da instância": {
+        "main": [
+          [
+            {
+              "node": "Formatar documentação",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Formatar documentação": {
+        "main": [
+          [
+            {
+              "node": "Responder documentação",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Montar erro de autenticação": {
+        "main": [
+          [
+            {
+              "node": "Responder acesso negado",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Webhook Salvar Documentação": {
+        "main": [
+          [
+            {
+              "node": "Validar senha na DataTable1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Verificar autorização e instância": {
+        "main": [
+          [
+            {
+              "node": "Pode salvar?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Pode salvar?": {
+        "main": [
+          [
+            {
+              "node": "Criar ou atualizar documentação",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Montar erro",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Criar ou atualizar documentação": {
+        "main": [
+          [
+            {
+              "node": "Confirmar salvamento",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Confirmar salvamento": {
+        "main": [
+          [
+            {
+              "node": "Responder salvamento",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Montar erro": {
+        "main": [
+          [
+            {
+              "node": "Responder erro",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Validar senha na DataTable1": {
+        "main": [
+          [
+            {
+              "node": "Verificar autorização e instância",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Webhook Status da Instância": {
+        "main": [
+          [
+            {
+              "node": "Edit Fields1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Edit Fields1": {
+        "main": [
+          [
+            {
+              "node": "Send a message",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Inicializa a pagina": {
+        "main": [
+          [
+            {
+              "node": "Campos Dinâmicos1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Atualiza qr code": {
+        "main": [
+          [
+            {
+              "node": "Edit Fields",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "nodeGroups": [
+      {
+        "id": "68b78a7f-8072-4fe7-9b40-27c50313fe30",
+        "name": "Página WEB",
+        "nodeIds": [
+          "446e6986-3e51-4092-96f7-75bafb0a0f35",
+          "55ad9f73-f5c9-4e95-800f-8f17b392ff53",
+          "ada0f09a-38cd-490f-8162-4b794d6462b6"
+        ]
+      },
+      {
+        "id": "ab51d3ec-3216-415c-88f0-33d04d51aaf9",
+        "name": "E-mail desconexão",
+        "nodeIds": [
+          "9f38fbf4-62e9-4675-8529-aeae3c1e01d8",
+          "a730b477-6685-48ab-a1ae-80ca5b2be82e"
+        ]
+      },
+      {
+        "id": "31c40700-c775-4ea7-a9ef-d731659b91a2",
+        "name": "Fluxo de conexão QRcode",
+        "nodeIds": [
+          "95e56cac-e49d-4b15-a5fe-af135e245225",
+          "b74569f7-02b0-40e5-9115-98957e5fe96a",
+          "cfec2e2d-a4d2-4bd5-b723-b717777f6fee",
+          "9dd2cfc5-4bd4-480a-8621-bc5523b92696",
+          "4a7c7e2e-be90-4cfe-980b-1061a48c9d3e",
+          "fa624d8a-b338-45c6-9e78-1d1f9d4c1490",
+          "89958022-ccc9-4c2f-a3ae-05bac89bd3da"
+        ]
+      },
+      {
+        "id": "5e2c789b-f9d3-4955-8b29-939545eafd24",
+        "name": "Login",
+        "nodeIds": [
+          "f460e190-0526-49ee-b54b-1ff725a8fcb1",
+          "a53dad41-2c0c-486d-8236-05fadc4b33b2",
+          "766bfa80-65c1-4f86-9f19-5072e1a29e24"
+        ]
+      },
+      {
+        "id": "71b56c2f-aed7-49e6-83b0-3ec6500db346",
+        "name": "Consulta dados",
+        "nodeIds": [
+          "f622f147-9449-4568-b57c-9c5eb13f588a",
+          "47be06b4-4d68-498e-938d-0f590afe4ad3",
+          "26b420aa-70bd-4445-afc6-af96a47967ca",
+          "a4eacad3-0f9a-449c-b07f-7094c8cf9b03",
+          "14643b06-801e-41f9-b919-1c12b170745c",
+          "3d9bc47c-7aae-43e3-b697-0296fb815e96",
+          "8e6741c0-d5e5-4e81-8e0b-bd6f8a40899f",
+          "bcae9449-0ab1-4df1-8957-fd9326434c79"
+        ]
+      },
+      {
+        "id": "439b80d5-186f-4e19-82c0-d9f2fbf3119c",
+        "name": "Salva daddos",
+        "nodeIds": [
+          "3f80314f-3d80-4951-990b-13976460fc11",
+          "cc4f6cb5-1d96-48d6-8fa5-80b234b6d6ba",
+          "4abc263f-95d1-4d0a-a7a4-4f419660f46c",
+          "45a4964f-1b09-4d86-b288-dde6f01ebafc",
+          "a9857342-3f43-4ef6-8889-c209731c6235",
+          "009b45c9-027b-4724-bbd4-a447abdbb2f8",
+          "1798e0f3-fba8-4e3c-91df-108211461835",
+          "26ca5f81-31d6-4664-97d1-6401b18e4ca2"
+        ]
+      }
+    ],
+    "authors": "Automações  Medical Spin",
+    "name": "Version 4ebb5496",
+    "description": "",
+    "autosaved": true,
+    "createdAt": "2026-12-17T14:43:53.653Z",
+    "updatedAt": "2026-12-17T14:43:58.732Z"
+  }
+}
