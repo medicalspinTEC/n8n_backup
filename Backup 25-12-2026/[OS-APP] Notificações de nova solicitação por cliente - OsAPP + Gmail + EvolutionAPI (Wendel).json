@@ -1,0 +1,637 @@
+{
+  "id": "660mGvxcl81liVXI",
+  "name": "[OS-APP] Notificações de nova solicitação por cliente - OsAPP + Gmail + EvolutionAPI (Wendel)",
+  "active": true,
+  "activeVersionId": "7abdf56a-d801-4093-a88f-659f02ab1e24",
+  "createdAt": "2026-12-25T01:09:46.166Z",
+  "updatedAt": "2026-12-25T01:52:25.341Z",
+  "isArchived": false,
+  "versionId": "7abdf56a-d801-4093-a88f-659f02ab1e24",
+  "triggerCount": 1,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "nova-solicitacao-usuario",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "0e555072-f441-4692-9e7e-0ae388e9c69b",
+      "name": "Webhook",
+      "webhookId": "d4f75084-af21-4ff4-b345-d17a1687f69a"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.canal }}",
+                    "rightValue": "email_e_whatsapp",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "9d8983ba-f665-4020-8c0f-e7d71aba24bd"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "email_e_whatsapp"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "ed5c70ef-2542-4178-a3ac-7a8226a4a462",
+                    "leftValue": "={{ $json.body.canal }}",
+                    "rightValue": "email",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "email"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "3de94e50-cff0-4c3f-806e-79f813c22be0",
+                    "leftValue": "={{ $json.body.canal }}",
+                    "rightValue": "whatsapp",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "whatsapp"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        208,
+        -16
+      ],
+      "id": "162f1245-ad16-4371-9cc0-df0212b36f76",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        432,
+        128
+      ],
+      "id": "d30910a3-4c85-4a2f-ba65-fd364881b83f",
+      "name": "Enviar texto",
+      "credentials": {
+        "evolutionApi": {
+          "id": "79qcaif6AQLNsa1x",
+          "name": "Evolution account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.body.destinatario.email }}",
+        "subject": "=NOVA SOLICITAÇÃO DE OS POR - {{ $json.body.destinatario.nome }}",
+        "emailType": "text",
+        "message": "={{ $json.body.destinatario.nome }} Solicitou um pedido de Ordem de Serviço para {{ $json.body.cliente.nomeFantasia }} com protocolo: {{ $json.body.solicitacao.protocolo }}.\n\nLink para visualizar a solicitação:\n\nhttps://os.medicalspin.com.br/cliente/solicitacao/{{ $json.body.solicitacao.id }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        432,
+        -128
+      ],
+      "id": "406a443c-4abf-48e6-ab7b-f1cad11114ab",
+      "name": "Send a message1",
+      "webhookId": "a2dc6de2-f219-42f5-9212-6ad8a747b81c",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "KvJgpEKJ3c13wnGv",
+          "name": "Gmail account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "18nov2026-comercial",
+        "remoteJid": "={{ $('Switch').item.json.body.destinatario.telefone }}",
+        "messageText": "={{ $('Switch').item.json.body.destinatario.nome }} Solicitou um pedido de Ordem de Serviço para {{ $('Switch').item.json.body.cliente.nomeFantasia }} com protocolo: {{ $('Switch').item.json.body.solicitacao.protocolo }}.  Link para visualizar a solicitação:  https://os.medicalspin.com.br/cliente/solicitacao/{{ $('Switch').item.json.body.solicitacao.id }}",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        608,
+        -128
+      ],
+      "id": "83354ea0-6bca-4ce8-ab8f-69672d9dd8a7",
+      "name": "Enviar texto1",
+      "credentials": {
+        "evolutionApi": {
+          "id": "79qcaif6AQLNsa1x",
+          "name": "Evolution account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.body.destinatario.email }}",
+        "subject": "=NOVA SOLICITAÇÃO DE OS POR - {{ $json.body.destinatario.nome }}",
+        "emailType": "text",
+        "message": "={{ $json.body.destinatario.nome }} Solicitou um pedido de Ordem de Serviço para {{ $json.body.cliente.nomeFantasia }} com protocolo: {{ $json.body.solicitacao.protocolo }}.\n\nLink para visualizar a solicitação:\n\nhttps://os.medicalspin.com.br/cliente/solicitacao/{{ $json.body.solicitacao.id }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        432,
+        0
+      ],
+      "id": "257fa19e-b462-4759-b983-5c53025a10f8",
+      "name": "Send a message2",
+      "webhookId": "c14d3cc5-e13f-495a-b757-46abf53a1f93",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "KvJgpEKJ3c13wnGv",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Ajustar o 55"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        16,
+        -192
+      ],
+      "id": "4a89a154-44a6-49cc-b231-7b91176a0715",
+      "name": "Sticky Note"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar texto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message1": {
+      "main": [
+        [
+          {
+            "node": "Enviar texto1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodeGroups": [],
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "n8n.medicalspin.com.br",
+            "user-agent": "node",
+            "content-length": "780",
+            "accept": "*/*",
+            "accept-encoding": "br, gzip, deflate",
+            "accept-language": "*",
+            "content-type": "application/json",
+            "sec-fetch-mode": "cors",
+            "x-forwarded-for": "45.233.99.7",
+            "x-forwarded-host": "n8n.medicalspin.com.br",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "7ed75ec2bbc0",
+            "x-real-ip": "45.233.99.7"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "evento": "nova_solicitacao_usuario",
+            "timestamp": "2026-12-25T01:18:32.381Z",
+            "canal": "email_e_whatsapp",
+            "destinatario": {
+              "id": "801ff1f9-d592-4c28-b55b-276513fce43d",
+              "nome": "Wendel - Medical Spin",
+              "email": "desenvmedicalspin@gmail.com",
+              "telefone": "79999801810",
+              "perfil": "operador_rm",
+              "ehSolicitante": true
+            },
+            "cliente": {
+              "id": "fb598e7d-7112-49de-bb61-6609c323dcf8",
+              "razaoSocial": "WENDEL LUCAS NASCIMENTO",
+              "nomeFantasia": "Konnecta.AI"
+            },
+            "solicitacao": {
+              "id": "059cd4ec-5ca5-4db9-900d-2580ee4bce1e",
+              "protocolo": "SOL-20261224-PA6LH5",
+              "status": "recebida",
+              "nomeContato": "Wendel Lucas",
+              "tipoEquipamento": "Ressonância Magnética",
+              "fabricante": "Philips",
+              "modelo": "Ingenia Elition 1.5T",
+              "numeroSerie": "MW22536",
+              "descricaoProblema": "teste",
+              "urgencia": "normal",
+              "createdAt": "2026-12-25T01:18:29.624Z"
+            }
+          },
+          "webhookUrl": "https://n8n.medicalspin.com.br/webhook/nova-solicitacao-usuario",
+          "executionMode": "production"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": [],
+  "shared": [
+    {
+      "role": "workflow:owner",
+      "workflowId": "660mGvxcl81liVXI",
+      "projectId": "XZrA9Oiu8K5e6BgC",
+      "createdAt": "2026-12-25T01:09:46.166Z",
+      "updatedAt": "2026-12-25T01:09:46.166Z"
+    }
+  ],
+  "activeVersion": {
+    "versionId": "7abdf56a-d801-4093-a88f-659f02ab1e24",
+    "workflowId": "660mGvxcl81liVXI",
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "nova-solicitacao-usuario",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.2,
+        "position": [
+          0,
+          0
+        ],
+        "id": "0e555072-f441-4692-9e7e-0ae388e9c69b",
+        "name": "Webhook",
+        "webhookId": "d4f75084-af21-4ff4-b345-d17a1687f69a"
+      },
+      {
+        "parameters": {
+          "rules": {
+            "values": [
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 4
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.body.canal }}",
+                      "rightValue": "email_e_whatsapp",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      },
+                      "id": "9d8983ba-f665-4020-8c0f-e7d71aba24bd"
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "email_e_whatsapp"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 4
+                  },
+                  "conditions": [
+                    {
+                      "id": "ed5c70ef-2542-4178-a3ac-7a8226a4a462",
+                      "leftValue": "={{ $json.body.canal }}",
+                      "rightValue": "email",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "email"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 4
+                  },
+                  "conditions": [
+                    {
+                      "id": "3de94e50-cff0-4c3f-806e-79f813c22be0",
+                      "leftValue": "={{ $json.body.canal }}",
+                      "rightValue": "whatsapp",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "whatsapp"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.switch",
+        "typeVersion": 3.5,
+        "position": [
+          208,
+          -16
+        ],
+        "id": "162f1245-ad16-4371-9cc0-df0212b36f76",
+        "name": "Switch"
+      },
+      {
+        "parameters": {
+          "resource": "messages-api",
+          "options_message": {}
+        },
+        "type": "n8n-nodes-evolution-api.evolutionApi",
+        "typeVersion": 1,
+        "position": [
+          432,
+          128
+        ],
+        "id": "d30910a3-4c85-4a2f-ba65-fd364881b83f",
+        "name": "Enviar texto",
+        "credentials": {
+          "evolutionApi": {
+            "id": "79qcaif6AQLNsa1x",
+            "name": "Evolution account"
+          }
+        },
+        "disabled": true
+      },
+      {
+        "parameters": {
+          "sendTo": "={{ $json.body.destinatario.email }}",
+          "subject": "=NOVA SOLICITAÇÃO DE OS POR - {{ $json.body.destinatario.nome }}",
+          "emailType": "text",
+          "message": "={{ $json.body.destinatario.nome }} Solicitou um pedido de Ordem de Serviço para {{ $json.body.cliente.nomeFantasia }} com protocolo: {{ $json.body.solicitacao.protocolo }}.\n\nLink para visualizar a solicitação:\n\nhttps://os.medicalspin.com.br/cliente/solicitacao/{{ $json.body.solicitacao.id }}",
+          "options": {
+            "appendAttribution": false
+          }
+        },
+        "type": "n8n-nodes-base.gmail",
+        "typeVersion": 2.2,
+        "position": [
+          432,
+          -128
+        ],
+        "id": "406a443c-4abf-48e6-ab7b-f1cad11114ab",
+        "name": "Send a message1",
+        "webhookId": "a2dc6de2-f219-42f5-9212-6ad8a747b81c",
+        "credentials": {
+          "gmailOAuth2": {
+            "id": "KvJgpEKJ3c13wnGv",
+            "name": "Gmail account"
+          }
+        },
+        "disabled": true
+      },
+      {
+        "parameters": {
+          "resource": "messages-api",
+          "instanceName": "18nov2026-comercial",
+          "remoteJid": "={{ $('Switch').item.json.body.destinatario.telefone }}",
+          "messageText": "={{ $('Switch').item.json.body.destinatario.nome }} Solicitou um pedido de Ordem de Serviço para {{ $('Switch').item.json.body.cliente.nomeFantasia }} com protocolo: {{ $('Switch').item.json.body.solicitacao.protocolo }}.  Link para visualizar a solicitação:  https://os.medicalspin.com.br/cliente/solicitacao/{{ $('Switch').item.json.body.solicitacao.id }}",
+          "options_message": {}
+        },
+        "type": "n8n-nodes-evolution-api.evolutionApi",
+        "typeVersion": 1,
+        "position": [
+          608,
+          -128
+        ],
+        "id": "83354ea0-6bca-4ce8-ab8f-69672d9dd8a7",
+        "name": "Enviar texto1",
+        "credentials": {
+          "evolutionApi": {
+            "id": "79qcaif6AQLNsa1x",
+            "name": "Evolution account"
+          }
+        },
+        "disabled": true
+      },
+      {
+        "parameters": {
+          "sendTo": "={{ $json.body.destinatario.email }}",
+          "subject": "=NOVA SOLICITAÇÃO DE OS POR - {{ $json.body.destinatario.nome }}",
+          "emailType": "text",
+          "message": "={{ $json.body.destinatario.nome }} Solicitou um pedido de Ordem de Serviço para {{ $json.body.cliente.nomeFantasia }} com protocolo: {{ $json.body.solicitacao.protocolo }}.\n\nLink para visualizar a solicitação:\n\nhttps://os.medicalspin.com.br/cliente/solicitacao/{{ $json.body.solicitacao.id }}",
+          "options": {
+            "appendAttribution": false
+          }
+        },
+        "type": "n8n-nodes-base.gmail",
+        "typeVersion": 2.2,
+        "position": [
+          432,
+          0
+        ],
+        "id": "257fa19e-b462-4759-b983-5c53025a10f8",
+        "name": "Send a message2",
+        "webhookId": "c14d3cc5-e13f-495a-b757-46abf53a1f93",
+        "credentials": {
+          "gmailOAuth2": {
+            "id": "KvJgpEKJ3c13wnGv",
+            "name": "Gmail account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "content": "## Ajustar o 55"
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [
+          16,
+          -192
+        ],
+        "id": "4a89a154-44a6-49cc-b231-7b91176a0715",
+        "name": "Sticky Note"
+      }
+    ],
+    "connections": {
+      "Webhook": {
+        "main": [
+          [
+            {
+              "node": "Switch",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Switch": {
+        "main": [
+          [
+            {
+              "node": "Send a message1",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Send a message2",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Enviar texto",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Send a message1": {
+        "main": [
+          [
+            {
+              "node": "Enviar texto1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "nodeGroups": [],
+    "authors": "Automações  Medical Spin",
+    "name": "Version 7abdf56a",
+    "description": "",
+    "autosaved": true,
+    "createdAt": "2026-12-25T01:52:25.342Z",
+    "updatedAt": "2026-12-25T01:52:30.952Z"
+  }
+}
