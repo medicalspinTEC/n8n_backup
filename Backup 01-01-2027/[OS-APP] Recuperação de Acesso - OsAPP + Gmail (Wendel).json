@@ -1,0 +1,289 @@
+{
+  "id": "CR9YY81F8V6II1I4",
+  "name": "[OS-APP] Recuperação de Acesso - OsAPP + Gmail (Wendel)",
+  "active": true,
+  "activeVersionId": "941c4de7-4c7d-4fe9-bf77-d74121050622",
+  "createdAt": "2026-12-22T11:18:45.424Z",
+  "updatedAt": "2026-12-22T11:41:56.572Z",
+  "isArchived": false,
+  "versionId": "941c4de7-4c7d-4fe9-bf77-d74121050622",
+  "triggerCount": 1,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "recuperar-senha",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "bcb2580a-02fc-4f8b-a3a9-9f5a442ee645",
+      "name": "Webhook",
+      "webhookId": "724de16f-0c0d-4c36-893b-aa24645a89b2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "137206b1-a519-4e3a-b064-644f26839db9",
+              "name": "body.usuario.nome",
+              "value": "={{ $json.body.usuario.nome }}",
+              "type": "string"
+            },
+            {
+              "id": "cceda565-bfcc-4cf4-b078-1ec1a468084c",
+              "name": "body.usuario.email",
+              "value": "={{ $json.body.usuario.email }}",
+              "type": "string"
+            },
+            {
+              "id": "9460e5c3-a0ff-498c-993c-462d310fc8af",
+              "name": "body.link",
+              "value": "={{ $json.body.link }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "f57c49d6-a1fa-4b7e-b02a-f7c1e0484dbf",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.body.usuario.email }}",
+        "subject": "RECUPERAÇÃO DE ACESSO",
+        "emailType": "text",
+        "message": "=Olá {{ $json.body.usuario.nome }}!\n\nAcesse o link para recuperar seu acesso. Seu link inspira em 60 minutos.\n\nCaso não tenha feito essa solicitação, entre em contato com a Medical Spin e informe ao responsável pelo grenciamento de acessos.\n\n{{ $json.body.link }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "f53a5a23-b712-4f67-9533-aff0558f131d",
+      "name": "Send a message",
+      "webhookId": "a36c6a71-0d85-4bdb-8b49-d20c3363b451",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "KvJgpEKJ3c13wnGv",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodeGroups": [],
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "n8n.medicalspin.com.br",
+            "user-agent": "node",
+            "content-length": "289",
+            "accept": "*/*",
+            "accept-encoding": "br, gzip, deflate",
+            "accept-language": "*",
+            "content-type": "application/json",
+            "sec-fetch-mode": "cors",
+            "x-forwarded-for": "45.233.99.7",
+            "x-forwarded-host": "n8n.medicalspin.com.br",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "7ed75ec2bbc0",
+            "x-real-ip": "45.233.99.7"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "tipo": "recuperacao_senha",
+            "usuario": {
+              "nome": "Wendel",
+              "email": "lwendel003@gmail.com",
+              "cargo": "admin"
+            },
+            "link": "https://os.medicalspin.com.br/redefinir-senha?token=3b5f8876cac84b7e6997c58002649c99b5778a96fac675e16908ddcb864f2dd5",
+            "expiraEmMinutos": 60,
+            "timestamp": "2026-12-22T11:30:21.819Z"
+          },
+          "webhookUrl": "https://n8n.medicalspin.com.br/webhook/recuperar-senha",
+          "executionMode": "production"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": [],
+  "shared": [
+    {
+      "role": "workflow:owner",
+      "workflowId": "CR9YY81F8V6II1I4",
+      "projectId": "XZrA9Oiu8K5e6BgC",
+      "createdAt": "2026-12-22T11:18:45.424Z",
+      "updatedAt": "2026-12-22T11:18:45.424Z"
+    }
+  ],
+  "activeVersion": {
+    "versionId": "941c4de7-4c7d-4fe9-bf77-d74121050622",
+    "workflowId": "CR9YY81F8V6II1I4",
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "recuperar-senha",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.2,
+        "position": [
+          0,
+          0
+        ],
+        "id": "bcb2580a-02fc-4f8b-a3a9-9f5a442ee645",
+        "name": "Webhook",
+        "webhookId": "724de16f-0c0d-4c36-893b-aa24645a89b2"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "137206b1-a519-4e3a-b064-644f26839db9",
+                "name": "body.usuario.nome",
+                "value": "={{ $json.body.usuario.nome }}",
+                "type": "string"
+              },
+              {
+                "id": "cceda565-bfcc-4cf4-b078-1ec1a468084c",
+                "name": "body.usuario.email",
+                "value": "={{ $json.body.usuario.email }}",
+                "type": "string"
+              },
+              {
+                "id": "9460e5c3-a0ff-498c-993c-462d310fc8af",
+                "name": "body.link",
+                "value": "={{ $json.body.link }}",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.5,
+        "position": [
+          224,
+          0
+        ],
+        "id": "f57c49d6-a1fa-4b7e-b02a-f7c1e0484dbf",
+        "name": "Edit Fields"
+      },
+      {
+        "parameters": {
+          "sendTo": "={{ $json.body.usuario.email }}",
+          "subject": "RECUPERAÇÃO DE ACESSO",
+          "emailType": "text",
+          "message": "=Olá {{ $json.body.usuario.nome }}!\n\nAcesse o link para recuperar seu acesso. Seu link inspira em 60 minutos.\n\nCaso não tenha feito essa solicitação, entre em contato com a Medical Spin e informe ao responsável pelo grenciamento de acessos.\n\n{{ $json.body.link }}",
+          "options": {
+            "appendAttribution": false
+          }
+        },
+        "type": "n8n-nodes-base.gmail",
+        "typeVersion": 2.2,
+        "position": [
+          448,
+          0
+        ],
+        "id": "f53a5a23-b712-4f67-9533-aff0558f131d",
+        "name": "Send a message",
+        "webhookId": "a36c6a71-0d85-4bdb-8b49-d20c3363b451",
+        "credentials": {
+          "gmailOAuth2": {
+            "id": "KvJgpEKJ3c13wnGv",
+            "name": "Gmail account"
+          }
+        }
+      }
+    ],
+    "connections": {
+      "Webhook": {
+        "main": [
+          [
+            {
+              "node": "Edit Fields",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Edit Fields": {
+        "main": [
+          [
+            {
+              "node": "Send a message",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "nodeGroups": [],
+    "authors": "Automações  Medical Spin",
+    "name": "Version 941c4de7",
+    "description": "",
+    "autosaved": true,
+    "createdAt": "2026-12-22T11:41:56.573Z",
+    "updatedAt": "2026-12-22T11:42:02.909Z"
+  }
+}
